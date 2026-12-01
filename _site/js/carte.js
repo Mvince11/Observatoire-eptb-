@@ -212,7 +212,11 @@
     }
 
     // Données des communes
-    const indicateursGeojson = await (await fetch(R(CFG.donnees))).json();
+    // On charge le fichier de l'aléa affiché au départ (dossier de la page) ; les valeurs de l'autre
+    // aléa sont fusionnées à la demande lors de la bascule (voir assurerValeursMode)
+    const modeDepart = (location.pathname.includes("/ruissellement/") && CFG.modes.ruissellement) ? "ruissellement"
+      : (CFG.modes.debordement ? "debordement" : Object.keys(CFG.modes)[0]);
+    const indicateursGeojson = await (await fetch(R(CFG.modes[modeDepart].indicateursUrl || CFG.donnees))).json();
     if (CFG.valeurs) {
       try {
         const r = await fetch(R(CFG.valeurs));
@@ -1954,7 +1958,14 @@
         }
 
         window.basculerAleaCarte = async function(nouveauMode) {
-          if (!CONFIG_MODES[nouveauMode] || nouveauMode === modeCourant) return;
+          if (nouveauMode === modeCourant) return;
+          if (!CONFIG_MODES[nouveauMode]) {
+            // Cet indicateur n'a pas de carte pour cet aléa dans cette page : on charge la page de l'autre dossier
+            fetch(location.href, { method: 'HEAD' })
+              .then(r => { if (r.ok) location.reload(); else history.back(); })
+              .catch(() => history.back());
+            return;
+          }
           const ancienCfg = cfgCourante;
           modeCourant = nouveauMode;
           cfgCourante = CONFIG_MODES[nouveauMode];
