@@ -30,6 +30,7 @@ function initRightTabs() {
   // Pour en ajouter une : l'ajouter simplement à cette liste.
   // ===================================================
   const INDICATEUR_LAYERS = [
+    "indicateurLayer",          // couche commune (js/carte.js) : pages migrées
     "indicateurs12aLayer",
     "indicateurs14aLayer",
     "indicateurs110bLayer",
@@ -196,7 +197,9 @@ function initRightTabs() {
         dataContent.innerHTML = "<p>Aucune donnée de graphique définie pour cette page.</p>";
         return;
       }
-      if (typeof window.graphiqueBarres !== "function") {
+      // "categories" (qualitatif, ex. PCS) ou "barres" (numérique, par défaut)
+      const fabrique = cfg.type === "categories" ? window.graphiqueCategories : window.graphiqueBarres;
+      if (typeof fabrique !== "function") {
         dataContent.innerHTML = "<p>Le graphique est en cours de chargement, réessayez dans un instant.</p>";
         return;
       }
@@ -263,7 +266,7 @@ function initRightTabs() {
               if (!r.ok) throw new Error(`HTTP ${r.status} sur ${cfg.url}`);
               return r.json();
             })
-            .then(data => window.graphiqueBarres(doc.getElementById("g"), data, cfg.options))
+            .then(data => fabrique(doc.getElementById("g"), data, cfg.options))
             .catch(err => {
               console.error("Erreur chargement données graphique :", err);
               dataContent.innerHTML = "<p>Impossible de charger les données du graphique.</p>";
