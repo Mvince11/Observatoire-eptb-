@@ -1,0 +1,127 @@
+---
+title: "Ménages pauvres exposés à l'inondation"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre de ménages pauvres impactés par l'inondation",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // couche des bâtiments 3D
+  unite: "ménages",
+  uniteCourte: "ménages",
+  popupLabel: "Nombre de ménages pauvres",
+  fiche: { unite: "Nombre de ménages", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s33_menages_pauvres_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q100", {
+        seuils: [5, 16, 36, 228],
+        labels: ["1 à 4", "5 à 15", "16 à 35", "36 à 227", "228 et plus"],
+        na: true
+      }),
+      tableauUrl: "tableaux/debordement_s33.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s33_menages_pauvres_zx_q100.json",
+        options: {
+          titre: "Nombre de ménages pauvres dont l'habitation est impactée par l'inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s33_menages_pauvres_zx_q100",
+          unite: "ménages", pas: 20, seuilInitial: 100, inclureZero: false
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s33_menages_pauvres_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q101", {
+        seuils: [2, 5, 15, 60],
+        labels: ["1", "2 à 4", "5 à 14", "15 à 59", "60 et plus"],
+        na: true
+      }),
+      tableauUrl: "tableaux/ruissellement_s33.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s33_menages_pauvres_zx_q101.json",
+        options: {
+          titre: "Nombre de ménages pauvres dont l'habitation est impactée par l'inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s33_menages_pauvres_zx_q101",
+          unite: "ménages", pas: 20, seuilInitial: 100, inclureZero: false
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre de ménages pauvres (définition INSEE) par commune dont l'habitation est impactée par l'inondation (débordement ou ruissellement)\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Le niveau social moyen des individus et une des composantes dans la capacité qu’ont les quartiers à faire face à la perte de biens. L’indicateur permet de définir les communes où les populations auraient plus de difficultés à se relever des conséquences de l’inondation sur leur logement.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+L’indicateur consiste à estimer le nombre de ménages dits « pauvres » impactés par l'inondation (zone inondable de débordement ou axes de ruissellement). Selon l’INSEE, un individu (ou un ménage) est considéré comme pauvre lorsqu’il vit dans un ménage dont le niveau de vie est inférieur au seuil de pauvreté. En France et en Europe, le seuil est le plus souvent fixé à 60 % du niveau de vie médian. La couche des carreaux 200m de l’INSEE contient la variable « men_pauv » qui dénombre les ménages dits « pauvres ». Selon la surface intersectée entre la zone inondée et le carreau de 200m, un ratio du nombre de ménages est calculé, puis ce décompte est agrégé à la commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Cet indicateur comporte beaucoup de biais, le principal étant le ratio de l’intersection entre la zone inondée et le carreau, qui ne tient pas compte de l’emplacement réel des habitations. Par ailleurs, les données sont issues de la base filosofi 2019 de l’INSEE, la plus récente disponible. Enfin, un seuil de 11 ménages est appliqué pour respecter le secret statistique.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©INSEE - Base des population (filosofi) (2019)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+creer_tableau(champ = "s33_menages_pauvres_zx_q100", libelle = "Nombre de ménages pauvres",
+              fichier = "debordement_s33.html", unite = "ménages",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s33_menages_pauvres_zx_q101", libelle = "Nombre de ménages pauvres",
+              fichier = "ruissellement_s33.html", unite = "ménages",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+
+exporter_graphique(champ = "s33_menages_pauvres_zx_q100", fichier = "data_s33_menages_pauvres_zx_q100.json",
+                   geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
+exporter_graphique(champ = "s33_menages_pauvres_zx_q101", fichier = "data_s33_menages_pauvres_zx_q101.json",
+                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
+```

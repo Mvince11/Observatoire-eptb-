@@ -1,3 +1,15 @@
+exporter_graphique <- function(champ, fichier,
+                               geojson = "../layers/indicateurs_debce.geojson",
+                               dossier = "../layers") {
+  library(sf); library(dplyr); library(jsonlite)
+  d <- st_read(geojson, quiet = TRUE) %>%
+    st_drop_geometry() %>%
+    select(nom, all_of(champ))
+  write_json(d, file.path(dossier, fichier), auto_unbox = TRUE, na = "null")
+  invisible(d)
+}
+
+
 creer_tableau <- function(champ, libelle, fichier, unite = "personnes",
                           geojson = "../layers/indicateurs_debce.geojson",
                           dossier = "../tableaux") {

@@ -16,6 +16,7 @@ project:
     - js/*.js
     - js/*.css
     - assets/*.html
+    - css/*.css
   
 website:
   back-to-top-navigation: true

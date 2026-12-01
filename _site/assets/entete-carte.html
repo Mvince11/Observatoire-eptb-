@@ -1,0 +1,33 @@
+<!-- En-tête commun à toutes les pages de carte (débordement et ruissellement) -->
+<script>
+  (function () {
+    var p = location.pathname;
+    var base = (p.indexOf("/debordement/") !== -1 || p.indexOf("/ruissellement/") !== -1) ? "../" : "";
+    window.SITE_BASE = base;
+    function css(h) { document.write('<link rel="stylesheet" href="' + base + h + '">'); }
+    function js(s) { document.write('<script src="' + base + s + '"><\/script>'); }
+
+    // Bibliothèques
+    js("js/pmtiles.js");
+    js("js/maplibre.js");
+    css("js/maplibre.css");
+    css("js/photon-geocoder-autocomplete.min.css");
+    js("js/photon-geocoder-autocomplete.min.js");
+
+    // Code de l'observatoire, partagé par tous les indicateurs
+    js("js/tabs_dissapear.js");         // barre d'outils et fenêtres
+    js("js/carte.js");                  // la carte
+    js("js/fiche-indicateur.js");       // fenêtre « fiche de l'indicateur »
+    js("js/graphique-barres.js");       // graphique pour un indicateur numérique
+    js("js/graphique-categories.js");   // graphique pour un indicateur qualitatif
+    css("css/carte.css");               // interface de la carte
+    css("css/callouts-indicateur.css"); // style de la fiche d'information
+  })();
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<script src="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.css"/>
+<script>document.documentElement.classList.add('page-carte');</script>
+<style>
+  .footer { display: none !important; }
+</style>
