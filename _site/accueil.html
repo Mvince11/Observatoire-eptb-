@@ -339,6 +339,11 @@ function initNavbar() {
                                   border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
                                   transition: transform .25s ease; }
     .mode-track input:checked + .slider::before { transform: translateX(26px); }
+    .mode-switch.indispo { cursor: not-allowed; }
+    .mode-switch.indispo .mode-track, .mode-switch.indispo label.lbl { cursor: not-allowed; }
+    .mode-switch.indispo .mode-track input { pointer-events: none; }
+    .mode-switch.indispo .mode-track { opacity: .4; }
+    .mode-switch.indispo label.lbl:not(.active) { opacity: .4; text-decoration: line-through; }
     .mode-track input:focus-visible + .slider { outline: 2px solid #fff; outline-offset: 2px; }
 
     /* La navbar peut passer à la ligne : le switch descend sous les logos et le titre */
@@ -377,6 +382,18 @@ function initNavbar() {
   navbar.appendChild(switchEl);
 
   const toggle = switchEl.querySelector("#mode-toggle");
+
+  // Indicateur disponible pour un seul aléa : le switch est grisé
+  (function () {
+    const modes = window.INDICATEUR && window.INDICATEUR.modes;
+    if (!modes) return;
+    const dispo = Object.keys(modes);
+    if (dispo.length >= 2) return;
+    const manquant = dispo[0] === "debordement" ? "ruissellement" : "débordement";
+    switchEl.classList.add("indispo");
+    toggle.disabled = true;
+    switchEl.title = "Cet indicateur n'est pas disponible pour le " + manquant;
+  })();
 
   function applyMode(m) {
     // Menu : n'affiche que les entrées du mode (ou communes)
@@ -746,7 +763,7 @@ if (document.readyState === "loading") {
  <span class="dropdown-text">Bâtiments d’habitation</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="./ruissellement/habitants_zones_inondables.qmd">
+    <a class="dropdown-item" href="./ruissellement/habitants_zones_inondables.html">
  <span class="dropdown-text">Résidents exposés</span></a>
   </li>  
         <li>

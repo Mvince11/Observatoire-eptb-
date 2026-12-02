@@ -74,7 +74,10 @@
              libelles:{ na, zero, secret } }  // libellés personnalisés (facultatif) */
     classesSeuils(champ, o) {
       const seuils = o.seuils, v = vNum(champ);
-      const couleurs = o.couleurs || palette(seuils.length + 1);
+      // Avec une classe « 1 à 19 », elle prend la première couleur de la rampe et les classes chiffrées les suivantes
+      const tout = o.couleurs || palette(seuils.length + 1 + (o.secret ? 1 : 0));
+      const couleurSecret = o.secret ? tout[0] : null;
+      const couleurs = o.secret ? tout.slice(1) : tout;
       const L = Object.assign({ na: "Non concerné", zero: "Aucun", secret: "1 à 19" }, o.libelles || {});
       const cl = [];
       const aNA = !!o.na, aSecret = !!o.secret;
@@ -88,7 +91,7 @@
           : ["<=", ["coalesce", ["to-number", ["get", champ], 0], 0], 0],
         match: (r) => { const k = nature(r); return k === "zero" || (!aNA && k === "na") || (!aSecret && k === "secret"); } });
 
-      if (aSecret) cl.push({ id: "secret", label: L.secret, color: couleurs[0],
+      if (aSecret) cl.push({ id: "secret", label: L.secret, color: couleurSecret,
         filter: ["all", ["!", estNul(champ)], ["<", v, 0]], match: (r) => nature(r) === "secret" });
 
       seuils.forEach((s, i) => {
@@ -99,6 +102,7 @@
           match: (r) => { const n = Number(r); return nature(r) === "num" && n > 0 && n < s && (i === 0 || n >= lo); }
         });
       });
+      if (!seuils.length) return cl;          // aucune classe chiffrée : seulement « Aucun » (et « 1 à 19 »)
       const dern = seuils[seuils.length - 1];
       cl.push({ id: "c" + (seuils.length + 1), label: o.labels[seuils.length], color: couleurs[seuils.length], sup: Infinity,
         filter: [">=", v, dern], match: (r) => nature(r) === "num" && Number(r) >= dern });
@@ -190,6 +194,7 @@
         m.classes.filter((c) => c.sup !== undefined).forEach((c) =>
           cl.push({ label: c.label, max: c.sup === Infinity ? Infinity : c.sup - 1, couleur: c.color }));
         o.classes = cl;
+        if (!na) o.naEnAucun = true;
       }
       return o;
     }
@@ -265,6 +270,7 @@
         const raw = f.properties?.[champ];
         const n = (raw === null || raw === undefined || raw === '') ? NaN : Number(raw);
         if (isFinite(n) && n > 0) { total += n; communesExposees += 1; }
+        else if (nature(raw) === 'secret') communesExposees += 1;   // « 1 à 19 » : concernée, mais effectif non sommable
         const cls = classes.find(c => c.match(raw));
         if (cls) parClasse[cls.id] += 1;
       }
@@ -710,7 +716,7 @@
         function formatHabitation(v) {
           if (typeof cfgCourante.format === 'function') return cfgCourante.format(v);
           const cls = CLASSES_INDICATEUR.find(c => c.match(v));
-          if (cls && cls.categorie) return cls.label;
+          if (cls && (cls.categorie || cls.id === "zero")) return cls.label;
           return CarteOutils.formatSeuils(v);
         }
 
@@ -1620,6 +1626,7 @@
                 ${ligne('Hauteur', nb(p.hauteur, ' m'))}
                 ${ligne('Nombre d’étages', nb(p.nb_etages))}
                 ${ligne('Plain-pied', ouiNon(p.plainpied))}
+                ${typeof CFG.popupBatiment === 'function' ? CFG.popupBatiment(p, ligne, nb) : ''}
               </div>`;
 
             popupBatiment = new maplibregl.Popup({

@@ -15,31 +15,35 @@
   const esc = s => String(s).replace(/[&<>"]/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  function injecterStyle() {
-    if (document.getElementById('gc-style')) return;
-    const s = document.createElement('style');
+  function injecterStyle(doc) {
+    if (doc.getElementById('gc-style')) return;
+    const s = doc.createElement('style');
     s.id = 'gc-style';
     s.textContent = `
-      .gc-chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:4px 0 12px; }
-      .gc-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border:1px solid #cbd5e1;
-                 border-radius:999px; background:#fff; color:#334155; font-size:13px; cursor:pointer; }
-      .gc-chip:hover { background:#f1f5f9; }
-      .gc-chip.active { background:#0f172a; color:#fff; border-color:#0f172a; }
-      .gc-sw { width:12px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.15); }
-      .gc-liste { margin-top:6px; font-size:14px; color:#334155; }
-      .gc-liste h4 { margin:0 0 8px; padding-left:10px; font-size:15px; font-weight:600; }
-      .gc-aide { color:#94a3b8; text-align:center; margin:4px 0; }
-      .gc-tags { display:flex; flex-wrap:wrap; gap:6px; }
+      .gc { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:#334155; padding:4px 6px 10px; }
+      .gc-titre { font-size:18px; font-weight:700; color:#0f172a; margin:0; }
+      .gc-sous { font-size:13px; color:#64748b; margin:2px 0 14px; }
+      .gc-bande { display:flex; height:14px; border-radius:999px; overflow:hidden; background:#e2e8f0; margin-bottom:16px; }
+      .gc-seg { height:100%; min-width:6px; cursor:pointer; transition:opacity .15s; }
+      .gc-seg:hover { opacity:.75; }
+      .gc-cartes { display:flex; flex-direction:column; gap:10px; }
+      .gc-carte { border:1px solid #e2e8f0; border-left-width:6px; border-radius:10px; background:#fff; padding:10px 14px; }
+      .gc-ent { display:flex; align-items:baseline; gap:12px; cursor:pointer; flex-wrap:wrap; }
+      .gc-nb { font-size:26px; font-weight:700; color:#0f172a; line-height:1; }
+      .gc-lib { font-size:15px; font-weight:600; flex:1; }
+      .gc-pct { font-size:13px; color:#64748b; }
+      .gc-bascule { font-size:12px; color:#2563eb; background:none; border:0; cursor:pointer; padding:0; }
+      .gc-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
       .gc-tag { background:#f1f5f9; border-radius:6px; padding:3px 8px; font-size:13px; }
+      .gc-carte.ferme .gc-tags { display:none; }
     `;
-    document.head.appendChild(s);
+    doc.head.appendChild(s);
   }
 
   /* ============================================================
      Graphique : répartition des communes par catégorie
   ============================================================ */
   function graphiqueCategories(conteneur, data, opts = {}) {
-    const Plotly = (conteneur.ownerDocument.defaultView || window).Plotly;
     const o = {
       titre: 'Communes avec un PCS à jour (moins de 5 ans)',
       sousTitre: 'Situation du plan communal de sauvegarde (PCS)',
@@ -58,12 +62,15 @@
       ...opts
     };
 
-    injecterStyle();
+    const doc = conteneur.ownerDocument;
+    injecterStyle(doc);
     conteneur.innerHTML = '';
 
     // ---------- Regroupement des communes par catégorie ----------
+    // Une catégorie peut regrouper plusieurs valeurs : { valeur: 0, valeurs: [0, null], ... }
     const cats = o.categories.map(c => ({ ...c, cle: cleDe(c.valeur), communes: [] }));
-    const parCle = new Map(cats.map(c => [c.cle, c]));
+    const parCle = new Map();
+    cats.forEach(c => [c.valeur, ...(c.valeurs || [])].forEach(v => { if (!parCle.has(cleDe(v))) parCle.set(cleDe(v), c); }));
 
     data.forEach(d => {
       const brut = d[o.champValeur];
@@ -77,115 +84,52 @@
       c.communes.push(d[o.champNom]);
     });
 
-    const affichees = cats.filter(c => o.inclureNA || c.cle !== '');
+    const affichees = cats.filter(c => (o.inclureNA || c.cle !== '') && c.communes.length);
     const total = affichees.reduce((s, c) => s + c.communes.length, 0);
     const pct = c => total
       ? (100 * c.communes.length / total).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
       : '0';
 
-    // ---------- Structure ----------
-    const plotDiv = document.createElement('div');
-    plotDiv.className = 'gc-plot';
-    plotDiv.style.height = (130 + 52 * affichees.length) + 'px';
-    conteneur.appendChild(plotDiv);
+    // ---------- Structure : titre, bande de proportions, une carte par catégorie ----------
+    const racine = doc.createElement('div');
+    racine.className = 'gc';
+    racine.innerHTML =
+      `<h3 class="gc-titre">${esc(o.titre)}</h3>` +
+      `<p class="gc-sous">${esc(o.sousTitre)} · ${total} ${esc(o.unite)}</p>` +
+      `<div class="gc-bande">` + affichees.map((c, i) =>
+        `<div class="gc-seg" data-i="${i}" style="flex:${c.communes.length};background:${c.couleur}" ` +
+        `title="${esc(c.label)} : ${c.communes.length} ${esc(o.unite)} (${pct(c)} %)"></div>`).join('') + `</div>` +
+      `<div class="gc-cartes">` + affichees.map((c, i) => {
+        const noms = [...c.communes].sort((a, b) => String(a).localeCompare(String(b), 'fr'));
+        const ouvert = noms.length <= (o.listeOuverteJusqua ?? 40);
+        return `<div class="gc-carte${ouvert ? '' : ' ferme'}" data-i="${i}" style="border-left-color:${c.couleur}">` +
+          `<div class="gc-ent"><span class="gc-nb">${c.communes.length}</span>` +
+          `<span class="gc-lib">${esc(c.label)}</span><span class="gc-pct">${pct(c)} % des ${esc(o.unite)}</span>` +
+          `<button type="button" class="gc-bascule">${ouvert ? 'Masquer' : 'Voir'} la liste</button></div>` +
+          `<div class="gc-tags">${noms.map(n => `<span class="gc-tag">${esc(n)}</span>`).join('')}</div></div>`;
+      }).join('') + `</div>`;
+    conteneur.appendChild(racine);
 
-    const chipsDiv = document.createElement('div');
-    chipsDiv.className = 'gc-chips';
-    chipsDiv.innerHTML = affichees.map(c =>
-      `<button type="button" class="gc-chip" data-cle="${esc(c.cle)}">` +
-      `<span class="gc-sw" style="background:${c.couleur}"></span>${esc(c.label)} <b>${c.communes.length}</b></button>`
-    ).join('');
-    conteneur.appendChild(chipsDiv);
-
-    const liste = document.createElement('div');
-    liste.className = 'gc-liste';
-    conteneur.appendChild(liste);
-
-    // ---------- Sélection d'une catégorie (barre ou pastille) ----------
-    let courante = null;
-
-    function selectionner(cle) {
-      courante = (courante === cle) ? null : cle;
-
-      chipsDiv.querySelectorAll('.gc-chip').forEach(b =>
-        b.classList.toggle('active', courante !== null && b.dataset.cle === courante));
-
-      if (courante === null) {
-        liste.innerHTML = '<p class="gc-aide">Cliquez sur une barre ou une catégorie pour afficher la liste des communes.</p>';
+    const basculer = carte => {
+      carte.classList.toggle('ferme');
+      carte.querySelector('.gc-bascule').textContent =
+        (carte.classList.contains('ferme') ? 'Voir' : 'Masquer') + ' la liste';
+    };
+    racine.addEventListener('click', e => {
+      const seg = e.target.closest('.gc-seg');
+      if (seg) {
+        const carte = racine.querySelector(`.gc-carte[data-i="${seg.dataset.i}"]`);
+        if (carte.classList.contains('ferme')) basculer(carte);
+        carte.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;
       }
-      const c = parCle.get(courante);
-      const noms = [...c.communes].sort((a, b) => String(a).localeCompare(String(b), 'fr'));
-      liste.innerHTML =
-        `<h4 style="border-left:4px solid ${c.couleur}">${esc(c.label)} : ${noms.length} ${o.unite}</h4>` +
-        `<div class="gc-tags">${noms.map(n => `<span class="gc-tag">${esc(n)}</span>`).join('')}</div>`;
-    }
-
-    chipsDiv.addEventListener('click', e => {
-      const b = e.target.closest('.gc-chip');
-      if (b) selectionner(b.dataset.cle);
+      const ent = e.target.closest('.gc-ent');
+      if (ent) basculer(ent.parentNode);
     });
-
-    // ---------- Graphique ----------
-    const police = { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: '#334155' };
-
-    const trace = {
-      type: 'bar',
-      orientation: 'h',
-      y: affichees.map(c => c.label),
-      x: affichees.map(c => c.communes.length),
-      text: affichees.map(c => `${c.communes.length} (${pct(c)} %)`),
-      textposition: 'outside',
-      cliponaxis: false,
-      textfont: { size: 12, color: '#475569' },
-      customdata: affichees.map(c => c.cle),
-      marker: { color: affichees.map(c => c.couleur), cornerradius: 6, line: { width: 0 } },
-      hovertemplate: `<b>%{y}</b><br>%{x} ${o.unite}<extra></extra>`
-    };
-
-    Plotly.newPlot(plotDiv, [trace], {
-      font: police,
-      title: {
-        text: `<b>${o.titre}</b><br><span style="font-size:12px;color:#64748b">${o.sousTitre} · ${total} ${o.unite}</span>`,
-        x: 0.01, xanchor: 'left'
-      },
-      showlegend: false,
-      bargap: 0.35,
-      paper_bgcolor: 'rgba(0,0,0,0)',
-      plot_bgcolor: 'rgba(0,0,0,0)',
-      margin: { t: 70, r: 90, b: 30, l: 20 },
-      xaxis: {
-        gridcolor: '#f1f5f9', zeroline: false, showline: false, ticks: '',
-        rangemode: 'tozero', tickfont: { size: 12, color: '#94a3b8' }
-      },
-      yaxis: {
-        autorange: 'reversed',            // la première catégorie en haut
-        automargin: true, ticks: '', showline: false,
-        tickfont: { size: 13, color: '#334155' }
-      },
-      hoverlabel: { bgcolor: '#0f172a', bordercolor: '#0f172a', font: { color: '#fff', size: 13 } }
-    }, {
-      responsive: true,
-      displaylogo: false,
-      modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'zoom2d', 'pan2d'],
-      toImageButtonOptions: { filename: 'graphique', scale: 2 }
-    });
-
-    plotDiv.on('plotly_click', ev => {
-      const p = ev.points && ev.points[0];
-      if (p) selectionner(p.customdata);
-    });
-
-    selectionner(null);
   }
 
   // Plotly est celui de l'iframe créée par js/tabs_dissapear.js
   window.graphiqueCategories = function (conteneur, data, opts) {
-    const vue = conteneur.ownerDocument.defaultView;
-    if (!vue || !vue.Plotly) {
-      conteneur.textContent = "Le graphique est en cours de chargement, réessayez dans un instant.";
-      return;
-    }
     graphiqueCategories(conteneur, data, opts);
   };
 

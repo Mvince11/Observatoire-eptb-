@@ -27,8 +27,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q100", {
         seuils: [5, 16, 36, 228],
-        labels: ["1 à 4", "5 à 15", "16 à 35", "36 à 227", "228 et plus"],
-        na: true
+        labels: ["1 à 4", "5 à 15", "16 à 35", "36 à 227", "228 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s33.html",
       graphique: {
@@ -47,8 +46,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q101", {
         seuils: [2, 5, 15, 60],
-        labels: ["1", "2 à 4", "5 à 14", "15 à 59", "60 et plus"],
-        na: true
+        labels: ["1", "2 à 4", "5 à 14", "15 à 59", "60 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s33.html",
       graphique: {

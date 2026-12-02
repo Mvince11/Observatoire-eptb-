@@ -1,0 +1,135 @@
+---
+title: "Habitants en zone inondable"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre de résidents exposés à l'inondation",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
+  unite: "habitants",
+  uniteCourte: "hab.",
+  popupLabel: "Résidents exposés<br>à l'inondation",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} habitants exposés` : "Aucun habitant exposé",
+  fiche: { unite: "Nombre d'habitants", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  // Informations supplémentaires dans la fenêtre d'un bâtiment
+  popupBatiment: (p, ligne, nb) => p.pop_hab != null ? ligne('Habitants estimés', nb(Math.round(p.pop_hab * 10) / 10)) : '',
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s31a_pop_hab_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s31a_bat_hab_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q100", {
+        seuils: [99, 1227],
+        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        secret: true
+      }),
+      tableauUrl: "tableaux/debordement_s31a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31a_pop_hab_zx_q100.json",
+        options: {
+          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s31a_pop_hab_zx_q100",
+          unite: "habitants", pas: 10, seuilInitial: 50
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s31a_pop_hab_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s31a_bat_hab_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q101", {
+        seuils: [99, 1227],
+        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        secret: true
+      }),
+      tableauUrl: "tableaux/ruissellement_s31a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31a_pop_hab_zx_q101.json",
+        options: {
+          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s31a_pop_hab_zx_q101",
+          unite: "habitants", pas: 10, seuilInitial: 50
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre et proportion de résidents exposés à l'inondation\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Une première approche de la capacité d’un territoire à «revenir à la normale», c’est-à-dire à un état stable où les fonctions précédentes (habitat, activité, services publics, transports ...) sont restaurées sans être nécessairement identiques, consiste à évaluer les habitants touchés directement par l’événement.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+Le nombre total de personnes (habitants) est calculé en zone inondable et on la rapporte à la population totale (recensement INSEE). Deux indicateurs sont produits : le nombre total et la proportion par rapport à la population totale par commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+La nature des bâtiments est issue de la sémantique présente dans la base des bâtiments de la BDTOPO. Cependant, il y a un croisement effectué avec les fichiers fonciers du CEREMA pour déterminer si le bâtiment contient des logements. Ceci peut expliquer que certains bâtiments autres que "Résidentiel" soient reconnus comme logements.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN BD TOPO - Bâtiments (2025)\
+©CEREMA Fichiers fonciers (2025)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre et proportion de résidents exposés à l'inondation"
+
+creer_tableau(champ = "s31a_pop_hab_zx_q100", libelle = lib_ind,
+              fichier = "debordement_s31a.html", unite = "habitants",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s31a_pop_hab_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s31a.html", unite = "habitants",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+
+exporter_graphique(champ = "s31a_pop_hab_zx_q100", fichier = "data_s31a_pop_hab_zx_q100.json",
+                   geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
+exporter_graphique(champ = "s31a_pop_hab_zx_q101", fichier = "data_s31a_pop_hab_zx_q101.json",
+                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
+```

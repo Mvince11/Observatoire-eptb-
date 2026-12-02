@@ -373,6 +373,11 @@ function initNavbar() {
                                   border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
                                   transition: transform .25s ease; }
     .mode-track input:checked + .slider::before { transform: translateX(26px); }
+    .mode-switch.indispo { cursor: not-allowed; }
+    .mode-switch.indispo .mode-track, .mode-switch.indispo label.lbl { cursor: not-allowed; }
+    .mode-switch.indispo .mode-track input { pointer-events: none; }
+    .mode-switch.indispo .mode-track { opacity: .4; }
+    .mode-switch.indispo label.lbl:not(.active) { opacity: .4; text-decoration: line-through; }
     .mode-track input:focus-visible + .slider { outline: 2px solid #fff; outline-offset: 2px; }
 
     /* La navbar peut passer à la ligne : le switch descend sous les logos et le titre */
@@ -411,6 +416,18 @@ function initNavbar() {
   navbar.appendChild(switchEl);
 
   const toggle = switchEl.querySelector("#mode-toggle");
+
+  // Indicateur disponible pour un seul aléa : le switch est grisé
+  (function () {
+    const modes = window.INDICATEUR && window.INDICATEUR.modes;
+    if (!modes) return;
+    const dispo = Object.keys(modes);
+    if (dispo.length >= 2) return;
+    const manquant = dispo[0] === "debordement" ? "ruissellement" : "débordement";
+    switchEl.classList.add("indispo");
+    toggle.disabled = true;
+    switchEl.title = "Cet indicateur n'est pas disponible pour le " + manquant;
+  })();
 
   function applyMode(m) {
     // Menu : n'affiche que les entrées du mode (ou communes)
@@ -567,71 +584,38 @@ if (document.readyState === "loading") {
 }
 </script>
 <!-- En-tête commun à toutes les pages de carte (débordement et ruissellement) -->
-
 <script>
-
   (function () {
-
     var p = location.pathname;
-
     var base = (p.indexOf("/debordement/") !== -1 || p.indexOf("/ruissellement/") !== -1) ? "../" : "";
-
     window.SITE_BASE = base;
-
     function css(h) { document.write('<link rel="stylesheet" href="' + base + h + '">'); }
-
     function js(s) { document.write('<script src="' + base + s + '"><\/script>'); }
 
-
-
     // Bibliothèques
-
     js("js/pmtiles.js");
-
     js("js/maplibre.js");
-
     css("js/maplibre.css");
-
     css("js/photon-geocoder-autocomplete.min.css");
-
     js("js/photon-geocoder-autocomplete.min.js");
 
-
-
     // Code de l'observatoire, partagé par tous les indicateurs
-
     js("js/tabs_dissapear.js");         // barre d'outils et fenêtres
-
     js("js/carte.js");                  // la carte
-
     js("js/fiche-indicateur.js");       // fenêtre « fiche de l'indicateur »
-
     js("js/graphique-barres.js");       // graphique pour un indicateur numérique
-
     js("js/graphique-categories.js");   // graphique pour un indicateur qualitatif
-
     css("css/carte.css");               // interface de la carte
-
     css("css/callouts-indicateur.css"); // style de la fiche d'information
-
   })();
-
 </script>
-
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-
 <script src="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.min.js"></script>
-
 <link rel="stylesheet" href="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.css">
-
 <script>document.documentElement.classList.add('page-carte');</script>
-
 <style>
-
   .footer { display: none !important; }
-
 </style>
-
 <script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 <script src="../site_libs/core-js-2.5.3/shim.min.js"></script>
@@ -863,7 +847,7 @@ if (document.readyState === "loading") {
  <span class="dropdown-text">Bâtiments d’habitation</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../ruissellement/habitants_zones_inondables.qmd">
+    <a class="dropdown-item" href="../ruissellement/habitants_zones_inondables.html">
  <span class="dropdown-text">Résidents exposés</span></a>
   </li>  
         <li>
@@ -971,8 +955,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q100", {
         seuils: [5, 16, 36, 228],
-        labels: ["1 à 4", "5 à 15", "16 à 35", "36 à 227", "228 et plus"],
-        na: true
+        labels: ["1 à 4", "5 à 15", "16 à 35", "36 à 227", "228 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s33.html",
       graphique: {
@@ -991,8 +974,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s33_menages_pauvres_zx_q101", {
         seuils: [2, 5, 15, 60],
-        labels: ["1", "2 à 4", "5 à 14", "15 à 59", "60 et plus"],
-        na: true
+        labels: ["1", "2 à 4", "5 à 14", "15 à 59", "60 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s33.html",
       graphique: {
@@ -1010,11 +992,11 @@ window.INDICATEUR = {
 };
 </script>
 <div class="cell" data-padding="0px" data-expandable="false" data-fill="true">
-<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="74" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 73;"><span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="72" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 71;"><span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
