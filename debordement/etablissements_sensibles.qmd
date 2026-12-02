@@ -109,7 +109,7 @@ En plus de la conservation des entités (emprise de chaque établissement sensib
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
-Aucun\
+Le code NAF dans la base GeoSIREN n'est pas toujours bien ou mal renseigné. Ceci peut conduire à des erreurs de détection.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}

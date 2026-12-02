@@ -33,6 +33,7 @@ function initRightTabs() {
     "indicateurLayer",          // couche commune (js/carte.js) : pages migrées
     "indicateurs12aLayer",
     "indicateurs14aLayer",
+    "indicateurs19Layer",
     "indicateurs110bLayer",
     "indicateurs113bLayer",
     "indicateurs114bLayer",

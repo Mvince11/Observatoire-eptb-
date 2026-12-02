@@ -1,0 +1,159 @@
+---
+title: "Nombre d'enjeux associés à des zones de concentration"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre d'enjeux associés à des zones de concentration",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
+  unite: "habitants",
+  uniteCourte: "hab.",
+  popupLabel: "Résidents exposés<br>à l'inondation",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} habitants exposés` : "Aucun habitant exposé",
+  fiche: { unite: "Nombre d'habitants", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  // Informations supplémentaires dans la fenêtre d'un bâtiment
+  popupBatiment: (p, ligne, nb) => p.pop_hab != null ? ligne('Habitants estimés', nb(Math.round(p.pop_hab * 10) / 10)) : '',
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s19_zones_concentration_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s19_supermarches_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s19_zones_concentration_zx_q100", {
+        seuils: [99, 1227],
+        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        secret: true
+      }),
+      tableauUrl: "tableaux/debordement_s19.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s19_zones_concentration_zx_q100.json",
+        options: {
+          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s19_zones_concentration_zx_q100",
+          unite: "habitants", pas: 10, seuilInitial: 50
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s19_zones_concentration_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s19_supermarches_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s19_zones_concentration_zx_q101", {
+        seuils: [99, 1227],
+        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        secret: true
+      }),
+      tableauUrl: "tableaux/ruissellement_s19.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s19_zones_concentration_zx_q101.json",
+        options: {
+          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s19_zones_concentration_zx_q101",
+          unite: "habitants", pas: 10, seuilInitial: 50
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre d’enjeux / personnes (centres commerciaux, supermarchés, etc.) associés à des zones de concentration\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Les centres commerciaux et supermarchés sont des établissements dans lesquels l’évacuation de la population peut poser des difficultés, en raison de son nombre. Ces personnes courent des risques a priori analogues à ceux identifiés par ailleurs, mais le nombre conséquent de personnes à mettre à l’abri impose des mesures particulières.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+A partir de la base sirene de l’INSEE, on sélectionne les centres commerciaux et supermarchés qui intersectent la zone inondable et on les comptabilise. Les codes NAF sélectionnés sont : 47.11D, 47.11E, 47.11F (supermarchés, hypermarchés et Magasins multi-commerces). 
+Le résultat est ensuite agrégé à la commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Cet indicateur ne donne pas une vue exhaustive des zones de concentration de personnes en zone inondable en l’absence de données complètes notamment sur les établissements recevant du public (ERP).\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©INSEE GeoSIREN (2025)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre et proportion de résidents exposés à l'inondation"
+
+creer_tableau(champ = "s19_zones_concentration_zx_q100", libelle = lib_ind,
+              fichier = "debordement_s19.html", unite = "bâtiments",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s19_zones_concentration_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s19.html", unite = "bâtiments",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+
+exporter_graphique(champ = "s19_zones_concentration_zx_q100", fichier = "data_s19_zones_concentration_zx_q100.json",
+                   geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
+exporter_graphique(champ = "s19_zones_concentration_zx_q101", fichier = "data_s19_zones_concentration_zx_q101.json",
+                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
+```
+
+```{r}
+#| echo: false
+#    library(sf)
+#    library(dplyr)
+#    library(jsonlite)
+#    library(stringi)
+#  
+# 
+#  # Charger le GeoJSON
+#     indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#       st_drop_geometry() %>%
+#       select(nom, s19_zones_concentration_zx_q100)
+#     
+#     indicateurs_ruis <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#       st_drop_geometry() %>%
+#       select(nom, s19_zones_concentration_zx_q101)
+# # # # # 
+#     write_json(indicateurs_debce, "../layers/data_s19_zones_concentration_zx_q100.json",
+#                auto_unbox = TRUE, na = "null")
+#     
+#     write_json(indicateurs_ruis, "../layers/data_s19_zones_concentration_zx_q101.json",
+#                auto_unbox = TRUE, na = "null")
+```

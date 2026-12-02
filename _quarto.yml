@@ -72,6 +72,8 @@ website:
 
         - text: "Économie"
           menu:
+          - href: debordement/enjeux_associes.qmd
+            text: Nombre d'enjeux associés à des zones de concentration
           - href: debordement/dommages_entreprises.qmd
             text: Dommages aux entreprises
           - href: debordement/employes.qmd
@@ -133,6 +135,11 @@ website:
             text: Ménages pauvres
           - href: ruissellement/fragilite_electrique.qmd
             text: Fragilité électrique
+            
+        - text: "Économie"
+          menu:
+          - href: ruissellement/enjeux_associes.qmd
+            text: Nombre d'enjeux associés à des zones de concentration
 
         - text: "Infrastructures"
           menu:
