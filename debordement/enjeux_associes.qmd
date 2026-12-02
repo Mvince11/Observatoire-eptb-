@@ -14,14 +14,19 @@ format:
 window.INDICATEUR = {
   nom: "Nombre d'enjeux associés à des zones de concentration",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
-  unite: "habitants",
-  uniteCourte: "hab.",
-  popupLabel: "Résidents exposés<br>à l'inondation",
-  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} habitants exposés` : "Aucun habitant exposé",
-  fiche: { unite: "Nombre d'habitants", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
-  // Informations supplémentaires dans la fenêtre d'un bâtiment
-  popupBatiment: (p, ligne, nb) => p.pop_hab != null ? ligne('Habitants estimés', nb(Math.round(p.pop_hab * 10) / 10)) : '',
+  batiments: true,                       // bâtiments 3D : ceux qui contiennent un supermarché sont colorés
+  unite: "enjeux",
+  uniteCourte: "enjeux",
+  popupLabel: "Enjeux associés à des zones<br>de concentration",
+  survol: (p, texte) => texte === "1" ? "1 enjeu associé à une zone de concentration" : /^[0-9]/.test(texte) ? `${texte} enjeux associés à des zones de concentration` : "Aucun enjeu",
+  fiche: { unite: "Nombre d'enjeux", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  // Supermarchés et centres commerciaux en zone inondable, affichés en points (couches s19_supermarches_zi_*)
+  enjeuxPonctuels: {
+    titre: "Supermarché ou centre commercial",
+    libelleLegende: "Supermarché / centre commercial en zone inondable",
+    couleur: "#1e3a8a",
+    popup: (p, ligne) => p.siret ? ligne("SIRET", p.siret) : ""
+  },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
   modes: {
@@ -30,19 +35,18 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s19_supermarches_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s19_zones_concentration_zx_q100", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
-        secret: true
+        seuils: [2, 3],
+        labels: ["1", "2", "3 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s19.html",
       graphique: {
         type: "barres",
         url: "layers/data_s19_zones_concentration_zx_q100.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre d'enjeux associés à des zones de concentration",
           sousTitre: "Communes exposées à la crue centennale",
           champValeur: "s19_zones_concentration_zx_q100",
-          unite: "habitants", pas: 10, seuilInitial: 50
+          unite: "enjeux", pas: 1, minInitial: 1
         }
       }
     },
@@ -51,19 +55,18 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s19_supermarches_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s19_zones_concentration_zx_q101", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
-        secret: true
+        seuils: [2, 3],
+        labels: ["1", "2", "3 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s19.html",
       graphique: {
         type: "barres",
         url: "layers/data_s19_zones_concentration_zx_q101.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre d'enjeux associés à des zones de concentration",
           sousTitre: "Communes exposées au ruissellement",
           champValeur: "s19_zones_concentration_zx_q101",
-          unite: "habitants", pas: 10, seuilInitial: 50
+          unite: "enjeux", pas: 1, minInitial: 1
         }
       }
     }
@@ -117,14 +120,14 @@ Cet indicateur ne donne pas une vue exhaustive des zones de concentration de per
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Nombre et proportion de résidents exposés à l'inondation"
+lib_ind <- "Nombre d'enjeux associés à des zones de concentration"
 
 creer_tableau(champ = "s19_zones_concentration_zx_q100", libelle = lib_ind,
-              fichier = "debordement_s19.html", unite = "bâtiments",
+              fichier = "debordement_s19.html", unite = "nombre", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
               dossier = file.path(racine, "tableaux"))
 creer_tableau(champ = "s19_zones_concentration_zx_q101", libelle = lib_ind,
-              fichier = "ruissellement_s19.html", unite = "bâtiments",
+              fichier = "ruissellement_s19.html", unite = "nombre", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 
