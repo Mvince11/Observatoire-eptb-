@@ -71,7 +71,8 @@
     const fmt = n => n.toLocaleString('fr-FR');
 
     const lignes = data.map(d => {
-      const v = lireValeur(d[o.champValeur]);
+      let v = lireValeur(d[o.champValeur]);
+      if (o.naEnAucun && v.type === 'na') v = { type: 'zero', val: 0 };
       return {
         nom: d[o.champNom],
         v,
