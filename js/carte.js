@@ -1623,9 +1623,9 @@
                 </div>
               </div>
               <div class="popup-compact-body popup-bat-list">
-                ${ligne('Hauteur', nb(p.hauteur, ' m'))}
-                ${ligne('Nombre d’étages', nb(p.nb_etages))}
-                ${ligne('Plain-pied', ouiNon(p.plainpied))}
+                ${CFG.popupBatimentSeul ? '' : ligne('Hauteur', nb(p.hauteur, ' m'))}
+                ${CFG.popupBatimentSeul ? '' : ligne('Nombre d’étages', nb(p.nb_etages))}
+                ${CFG.popupBatimentSeul ? '' : ligne('Plain-pied', ouiNon(p.plainpied))}
                 ${typeof CFG.popupBatiment === 'function' ? CFG.popupBatiment(p, ligne, nb) : ''}
               </div>`;
 

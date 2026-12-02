@@ -134,6 +134,10 @@ website:
           - href: ruissellement/fragilite_electrique.qmd
             text: Fragilité électrique
 
+        - text: "Infrastructures"
+          menu:
+          - href: ruissellement/etablissements_sensibles.qmd
+            text: Établissements sensibles
 
         - text: "Facteurs de ruissellement"
           menu:

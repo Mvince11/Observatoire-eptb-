@@ -108,9 +108,9 @@
         <div class="gb-range-track"></div>
         <div class="gb-range-fill"></div>
         <input class="gb-min" type="range" min="0" max="${sliderMax}" step="${o.pas}"
-               value="${Math.min(80, sliderMax)}" aria-label="Minimum">
+               value="${Math.min(o.minInitial ?? 80, sliderMax)}" aria-label="Minimum">
         <input class="gb-max" type="range" min="0" max="${sliderMax}" step="${o.pas}"
-               value="${sliderMax}" aria-label="Maximum">
+               value="${Math.min(o.maxInitial ?? sliderMax, sliderMax)}" aria-label="Maximum">
       </div>
       <span class="gb-badge"></span>`;
     conteneur.appendChild(barre);
