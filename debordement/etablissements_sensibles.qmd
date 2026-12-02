@@ -1883,22 +1883,22 @@ Un établissement avec des personnes vulnérables est un établissement dans leq
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-Les établissements sensibles sont recensés à partir des données suivantes :  
-- le répertoire national FINESS pour les établissements de santé et médico-sociaux ;  
-- les données du ministère de l’Éducation nationale pour les établissements scolaires (écoles, collèges, lycées) ;  
-- les zones d’activité ou d’intérêt de la BD TOPO®, de catégorie ‘Administratif ou militaire’ et de nature ‘Etablissement pénitentiaire’, pour les établissements pénitentiaires.  
-Les zones contenant des populations dites « sensibles » sont découpées par la zone inondable et ces dernières sont ensuite sommées, par scénario d’inondation et au prorata de la surface des zones dans la zone inondable, à l’échelle de rendu souhaitée. La population sensible dans les zones non inondables et celle dont la localisation est indéterminée, sont également récupérées.  
+Les établissements sensibles sont recensés à partir des données suivantes :\
+- le répertoire national FINESS pour les établissements de santé et médico-sociaux ;\
+- les données du ministère de l’Éducation nationale pour les établissements scolaires (écoles, collèges, lycées) ;\
+- les zones d’activité ou d’intérêt de la BD TOPO®, de catégorie ‘Administratif ou militaire’ et de nature ‘Etablissement pénitentiaire’, pour les établissements pénitentiaires.\
+Les zones contenant des populations dites « sensibles » sont découpées par la zone inondable et ces dernières sont ensuite sommées, par scénario d’inondation et au prorata de la surface des zones dans la zone inondable, à l’échelle de rendu souhaitée. La population sensible dans les zones non inondables et celle dont la localisation est indéterminée, sont également récupérées.\
 En plus de la conservation des entités (emprise de chaque établissement sensible) dans la table finale, la somme des populations en établissement sensible est réalisée à la commune.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
-Aucun\
+Le code NAF dans la base GeoSIREN n'est pas toujours bien ou mal renseigné. Ceci peut conduire à des erreurs de détection.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
-©IGN BD TOPO - Bâtiments (2026)  
-©SANTE FINESS (2026)  
-©SANTE Base SAE (2026)  
+©IGN BD TOPO - Bâtiments (2026)\
+©SANTE FINESS (2026)\
+©SANTE Base SAE (2026)\
 ©EDUCATION Etablissements scolaires (2024)
 :::
 
@@ -1983,4 +1983,3 @@ creer_tableau(
 #               auto_unbox = TRUE, na = "null")
 ```
 ::::::::
-
