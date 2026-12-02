@@ -207,7 +207,8 @@ function initNavbar() {
   function updateLayoutHeights() {
     const navbarHeight = navbar.getBoundingClientRect().height;
     document.documentElement.style.setProperty("--navbar-height", navbarHeight + "px");
-    if (window.map) window.map.resize();
+    // window.map est d'abord l'élément <div id="map"> : la carte n'existe qu'après le chargement des données
+    if (window.map && typeof window.map.resize === "function") window.map.resize();
   }
   updateLayoutHeights();
   window.addEventListener("resize", updateLayoutHeights);

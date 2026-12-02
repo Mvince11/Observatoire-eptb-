@@ -1888,8 +1888,7 @@ L'évaluation du nombre d'employés impactés par l'inondation permet de rendre 
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-L'indicateur consiste à compter les employés dans les bâtiments d'activité qui sont dans la zone d'inondation.
-Le résultat est agrégé à la commune.\
+L'indicateur consiste à compter les employés dans les bâtiments d'activité qui sont dans la zone d'inondation. Le résultat est agrégé à la commune.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
@@ -1982,5 +1981,3 @@ creer_tableau(
 #                  auto_unbox = TRUE, na = "null")
 ```
 ::::::::
-
-

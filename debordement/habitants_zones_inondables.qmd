@@ -1911,10 +1911,12 @@ Le nombre total de personnes (habitants) est calculé en zone inondable et on la
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
-Aucun\
+La nature des bâtiments est issue de la sémantique présente dans la base des bâtiments de la BDTOPO. Cependant, il y a un croisement effectué avec les fichiers fonciers du CEREMA pour déterminer si le bâtiment contient des logements. Ceci peut expliquer que certains bâtiments autres que "Résidentiel" soient reconnus comme logements.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN BD TOPO - Bâtiments (2025)\
+©CEREMA Fichiers fonciers (2025)
 :::
 
 <!-- /* ============================================================ -->
