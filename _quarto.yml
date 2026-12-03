@@ -65,8 +65,6 @@ website:
             text: Dommages aux logements
           - href: debordement/batiments_habitation.qmd
             text: Bâtiments d'habitation
-          - href: debordement/dommages_habitations.qmd
-            text: Dommages aux logements
           - href: debordement/retour_normale_logements.qmd
             text: Retour à la normale des logements
           - href: debordement/zones_a_urbaniser.qmd
@@ -139,9 +137,7 @@ website:
             text: Fragilité électrique
             
         - text: "Urbanisation"
-          menu:
-          - href: ruissellement/dommages_logements.qmd
-            text: Dommages aux logements
+
             
         - text: "Économie"
           menu:

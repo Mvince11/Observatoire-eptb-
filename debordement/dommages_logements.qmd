@@ -14,29 +14,24 @@ format:
 window.INDICATEUR = {
   nom: "Dommages aux logements en fonction de la hauteur d’eau et de la durée de submersion",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux qui contiennent un supermarché sont colorés
-  unite: "enjeux",
-  uniteCourte: "enjeux",
-  popupLabel: "Enjeux associés à des zones<br>de concentration",
-  survol: (p, texte) => texte === "1" ? "1 enjeu associé à une zone de concentration" : /^[0-9]/.test(texte) ? `${texte} enjeux associés à des zones de concentration` : "Aucun enjeu",
-  fiche: { unite: "Nombre d'enjeux", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
-  // Supermarchés et centres commerciaux en zone inondable, affichés en points (couches s22a_supermarches_zi_*)
-  enjeuxPonctuels: {
-    titre: "Supermarché ou centre commercial",
-    libelleLegende: "Supermarché / centre commercial en zone inondable",
-    couleur: "#1e3a8a",
-    popup: (p, ligne) => p.siret ? ligne("SIRET", p.siret) : ""
-  },
+  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
+  unite: "€",
+  uniteCourte: "€",
+  popupLabel: "Dommages aux logements<br>en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} € de dommages` : "Aucun dommage",
+  resume: (s) => `<strong>${(s.total / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</strong> M€ de dommages · ` +
+                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Montant des dommages (€)", zones: { debordement: "Zone inondable de débordement" } },
 
-  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  // Seul l'aléa débordement existe : le switch Débordement / Ruissellement est grisé
   modes: {
     debordement: {
       champ: "s22a_dom_logt_zq_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s22a_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s22a_dom_logt_zq_q100", {
-        seuils: [2, 3],
-        labels: ["1", "2", "3 et plus"]
+        seuils: [264523, 1011092, 2803222, 5709022],
+        labels: ["1 à 264 522 €", "264 523 à 1 011 091 €", "1 011 092 à 2 803 221 €", "2 803 222 à 5 709 021 €", "5 709 022 € et plus"]
       }),
       tableauUrl: "tableaux/debordement_s22a.html",
       graphique: {
@@ -44,29 +39,9 @@ window.INDICATEUR = {
         url: "layers/data_s22a_dom_logt_zq_q100.json",
         options: {
           titre: "Dommages aux logements en fonction de la hauteur d’eau et de la durée de submersion",
-          sousTitre: "Communes exposées à la crue centennale",
+          sousTitre: "Dommages aux logements en euros, par commune (crue centennale)",
           champValeur: "s22a_dom_logt_zq_q100",
-          unite: "enjeux", pas: 1, minInitial: 1
-        }
-      }
-    },
-    ruissellement: {
-      champ: "s22a_dom_logt_zq_q101",
-      indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s22a_bat_hab_zi_ruissel.geojson",
-      classes: CarteOutils.classesSeuils("s22a_dom_logt_zq_q101", {
-        seuils: [2, 3],
-        labels: ["1", "2", "3 et plus"]
-      }),
-      tableauUrl: "tableaux/ruissellement_s22a.html",
-      graphique: {
-        type: "barres",
-        url: "layers/data_s22a_dom_logt_zq_q101.json",
-        options: {
-          titre: "Dommages aux logements en fonction de la hauteur d’eau et de la durée de submersion",
-          sousTitre: "Communes exposées au ruissellement",
-          champValeur: "s22a_dom_logt_zq_q101",
-          unite: "enjeux", pas: 1, minInitial: 1
+          unite: "€", pas: 100000, minInitial: 0
         }
       }
     }
@@ -120,21 +95,15 @@ On prend les valeurs pour une durée de submersion supérieure à 48 h sur tout 
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Dommages aux logements en fonction de la hauteur d’eau et de la durée de submersion"
+lib_ind <- "Dommages aux logements (€)"
 
 creer_tableau(champ = "s22a_dom_logt_zq_q100", libelle = lib_ind,
-              fichier = "debordement_s22a.html", unite = "nombre", na_libelle = "Aucun",
+              fichier = "debordement_s22a.html", unite = "euros", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
-              dossier = file.path(racine, "tableaux"))
-creer_tableau(champ = "s22a_dom_logt_zq_q101", libelle = lib_ind,
-              fichier = "ruissellement_s22a.html", unite = "nombre", na_libelle = "Aucun",
-              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 
 exporter_graphique(champ = "s22a_dom_logt_zq_q100", fichier = "data_s22a_dom_logt_zq_q100.json",
                    geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
-exporter_graphique(champ = "s22a_dom_logt_zq_q101", fichier = "data_s22a_dom_logt_zq_q101.json",
-                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
 ```
 
 ```{r}
