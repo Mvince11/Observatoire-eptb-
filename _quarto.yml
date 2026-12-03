@@ -61,6 +61,8 @@ website:
 
         - text: "Urbanisation"
           menu:
+          - href: debordement/dommages_logements.qmd
+            text: Dommages aux logements
           - href: debordement/batiments_habitation.qmd
             text: Bâtiments d'habitation
           - href: debordement/dommages_habitations.qmd
@@ -135,6 +137,11 @@ website:
             text: Ménages pauvres
           - href: ruissellement/fragilite_electrique.qmd
             text: Fragilité électrique
+            
+        - text: "Urbanisation"
+          menu:
+          - href: ruissellement/dommages_logements.qmd
+            text: Dommages aux logements
             
         - text: "Économie"
           menu:

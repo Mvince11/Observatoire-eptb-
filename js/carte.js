@@ -337,9 +337,10 @@
           }
           const val = props[CHAMP_INDICATEUR];
           const n = val === null || val === undefined ? 0 : Number(val);
+          const uc = cfgCourante.uniteCourte || CFG.uniteCourte || 'bât.';
           const txtVal = n > 0
-            ? `${n.toLocaleString('fr-FR')} bât.`
-            : 'Aucun bât. exposé';
+            ? `${n.toLocaleString('fr-FR')} ${uc}`
+            : nature(val) === 'secret' ? `1 à 19 ${uc}` : `Aucun ${uc} exposé`;
           titreSwatch.style.background = couleurPourValeur(val);
           titreLiveText.innerHTML = `<strong>${props.nom || 'Commune'}</strong> · ${txtVal}`;
         }
@@ -876,6 +877,14 @@
         `;
         legendStack.appendChild(legend);
 
+        if (CFG.enjeuxPonctuels) {
+          legend.querySelector('.legend-rows').insertAdjacentHTML('afterend', `
+            <div class="legend-ponctuel" style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:4px 6px;font-size:13px">
+              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.couleur || '#1e3a8a'};border-radius:50%"></span>
+              <span class="legend-row-label">${CFG.enjeuxPonctuels.libelleLegende || CFG.enjeuxPonctuels.titre}</span>
+              <span class="legend-row-count legend-ponctuel-nb"></span>
+            </div>`);
+        }
         titreSwatch = legend.querySelector('.legend-live-swatch');
         titreLiveText = legend.querySelector('.legend-live-text');
 
@@ -1170,7 +1179,157 @@
 
         let modeAleaApplique = null;
 
+        /* ---------- Enjeux ponctuels (ex. supermarchés) : points affichés avec l'indicateur ----------
+           Activé par CFG.enjeuxPonctuels = { titre, couleur, libelleLegende, popup(p, ligne) }
+           et, dans chaque mode, batimentsAleaUrl pointant vers un GeoJSON de points. */
+        const PTS = CFG.enjeuxPonctuels || null;
+        const etatPoints = { debordement: { gj: null }, ruissellement: { gj: null } };
+        let popupPoint = null;
+
+        async function assurerPointsMode(mode) {
+          const url = CONFIG_MODES[mode] && CONFIG_MODES[mode].batimentsAleaUrl;
+          if (!url) return false;
+          const srcId = 'enjeuxPts_' + mode, lyrId = 'enjeuxPtsLayer_' + mode;
+          if (map.getLayer(lyrId)) return true;
+          if (!etatPoints[mode].gj) {
+            const r = await fetch(R(url));
+            if (!r.ok) throw new Error('Couche des enjeux ponctuels introuvable : ' + url);
+            etatPoints[mode].gj = await r.json();
+          }
+          if (!map.getSource(srcId)) map.addSource(srcId, { type: 'geojson', data: etatPoints[mode].gj, generateId: true });
+          const couleur = PTS.couleur || '#1e3a8a';
+          map.addLayer({
+            id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
+            paint: {
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8, 16, 12],
+              'circle-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
+              'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': 0.95
+            }
+          });
+          let survole = null;
+          map.on('mouseenter', lyrId, () => { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mousemove', lyrId, (e) => {
+            const f = e.features && e.features[0];
+            if (!f || f.id === survole) return;
+            if (survole !== null) map.setFeatureState({ source: srcId, id: survole }, { hover: false });
+            survole = f.id; map.setFeatureState({ source: srcId, id: survole }, { hover: true });
+          });
+          map.on('mouseleave', lyrId, () => {
+            map.getCanvas().style.cursor = '';
+            if (survole !== null) map.setFeatureState({ source: srcId, id: survole }, { hover: false });
+            survole = null;
+          });
+          map.on('click', lyrId, (e) => {
+            const p = e.features[0].properties;
+            const ligne = (lib, val) => `<div class="popup-bat-row"><span>${lib}</span><strong>${val}</strong></div>`;
+            if (popupPoint) popupPoint.remove();
+            const el = document.createElement('div');
+            el.className = 'popup-compact';
+            el.innerHTML = `
+              <div class="popup-compact-head">
+                <span class="legend-swatch" style="background:${couleur};width:14px;height:14px;border-radius:50%"></span>
+                <div>
+                  <h3 class="popup-compact-title">${PTS.titre || 'Enjeu'}</h3>
+                  <div class="popup-compact-sub">En zone inondable</div>
+                </div>
+              </div>
+              <div class="popup-compact-body popup-bat-list">${typeof PTS.popup === 'function' ? PTS.popup(p, ligne) : ''}</div>`;
+            popupPoint = new maplibregl.Popup({ closeButton: true, offset: 12 }).setLngLat(e.lngLat).setDOMContent(el).addTo(map);
+            popupPoint.on('close', () => { popupPoint = null; });
+          });
+          return true;
+        }
+
+        /* ---------- Bâtiments impactés par les points ----------
+           Les couches de points ne portent pas d'identifiant de bâtiment : on retrouve le bâtiment
+           qui contient chaque point (ou le plus proche, à moins de 25 m) parmi les tuiles chargées. */
+        const idsImpactes = { debordement: new Set(), ruissellement: new Set() };
+        let signatureCouleurBat = null;
+
+        function distancePointBatiment(lon, lat, geom) {
+          const k = Math.cos(lat * Math.PI / 180) * 111320, kl = 110574;
+          const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+          let best = Infinity;
+          for (const poly of polys) {
+            const ring = poly[0];
+            let dedans = false;
+            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+              const [xi, yi] = ring[i], [xj, yj] = ring[j];
+              if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) dedans = !dedans;
+              // distance au segment (en mètres)
+              const ax = (xi - lon) * k, ay = (yi - lat) * kl, bx = (xj - lon) * k, by = (yj - lat) * kl;
+              const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+              const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+              best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+            }
+            if (dedans) return 0;
+          }
+          return best;
+        }
+
+        function reperer() {
+          if (!map.getLayer('batimentsLayer') || map.getZoom() < 14) return;
+          const gj = etatPoints[modeCourant].gj;
+          if (!gj) return;
+          const bornes = map.getBounds();
+          const pts = gj.features.filter(f => bornes.contains(f.geometry.coordinates));
+          if (!pts.length) return;
+          const bats = map.querySourceFeatures('batiments', { sourceLayer: 'data.batiments_perim_papi' });
+          pts.forEach(f => {
+            const [lon, lat] = f.geometry.coordinates;
+            let meilleur = null, dmin = 25;
+            bats.forEach(b => {
+              if (!b.properties || b.properties.id_bdt == null) return;
+              const d = distancePointBatiment(lon, lat, b.geometry);
+              if (d < dmin) { dmin = d; meilleur = b.properties.id_bdt; }
+            });
+            if (meilleur !== null) idsImpactes[modeCourant].add(meilleur);
+          });
+        }
+
+        function majBatimentsImpactes(afficher) {
+          if (!BATI || !map.getLayer('batimentsLayer')) return;
+          const actif = batimentsVisibles() && afficher;
+          if (actif) reperer();
+          const ids = [...idsImpactes[modeCourant]];
+          const signature = actif ? modeCourant + ':' + ids.length : 'off';
+          if (signature === signatureCouleurBat) return;
+          signatureCouleurBat = signature;
+          map.setPaintProperty('batimentsLayer', 'fill-extrusion-color',
+            !actif ? COULEURS_BATIMENTS
+              : ids.length ? ['match', ['get', 'id_bdt'], ids, COULEURS_BATIMENTS, GRIS_BATIMENTS]
+              : GRIS_BATIMENTS);
+          ecrireLegendeBatiments(actif ? 'alea' : 'general');
+        }
+        if (PTS && BATI) {
+          let minuteur = null;
+          const planifier = () => { clearTimeout(minuteur); minuteur = setTimeout(() => synchroniserPoints(), 500); };
+          map.on('moveend', planifier);
+          map.on('sourcedata', (e) => { if (e.sourceId === 'batiments' && e.isSourceLoaded) planifier(); });
+        }
+
+        async function synchroniserPoints() {
+          majPanneauEnjeux();
+          const modeDemande = modeCourant;
+          const afficher = indicateurVisible();
+          if (afficher) {
+            try { await assurerPointsMode(modeDemande); } catch (e) { console.error(e); }
+          }
+          if (modeDemande !== modeCourant) return;
+          Object.keys(etatPoints).forEach(m => {
+            const id = 'enjeuxPtsLayer_' + m;
+            if (!map.getLayer(id)) return;
+            const vis = afficher && m === modeCourant ? 'visible' : 'none';
+            if (map.getLayoutProperty(id, 'visibility') !== vis) map.setLayoutProperty(id, 'visibility', vis);
+          });
+          majBatimentsImpactes(afficher);
+          const nb = legend.querySelector('.legend-ponctuel-nb');
+          const gj = etatPoints[modeCourant].gj;
+          if (nb && gj) nb.textContent = gj.features.length;
+        }
+
         async function synchroniserBatimentsAlea() {
+          if (PTS) return synchroniserPoints();
           const actifs = batimentsVisibles();
           const avecIndicateur = actifs && indicateurVisible() && !!CONFIG_MODES[modeCourant].batimentsAleaUrl;
           const cleEtat = !actifs ? 'off' : (avecIndicateur ? `alea:${modeCourant}` : 'general');
@@ -1213,6 +1372,7 @@
           modeAleaApplique = cleEtat;
         }
         window.synchroniserBatimentsAlea = synchroniserBatimentsAlea;
+        if (PTS) { map.once('load', () => synchroniserPoints()); }
 
         function coucheAffichee(id) {
           return !!map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none';

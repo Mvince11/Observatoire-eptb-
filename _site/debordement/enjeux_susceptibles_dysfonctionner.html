@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.6.38">
+<meta name="generator" content="quarto-1.6.39">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -70,10 +70,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b663525e4b92bb903b2199e2d401bf36.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e26003cea8cd680ca0c55a263523d882.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-d61e42c43b060e2bf75dd1c7499ce943.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-e55257969e79e1b23715b75ca28f8bbd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -102,487 +102,969 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <script>
+
 /* ===========================================================
+
    ANTI-CLIGNOTEMENT : la navbar d'origine reste masquée jusqu'à
+
    ce qu'elle soit transformée (filet de sécurité : 1,5 s max)
+
 =========================================================== */
+
 (function () {
+
   const s = document.createElement("style");
+
   s.textContent = "nav.navbar:not(.nav-ready){visibility:hidden}";
+
   document.head.appendChild(s);
 
+
+
   setTimeout(function () {
+
     const nav = document.querySelector("nav.navbar");
+
     if (nav) nav.classList.add("nav-ready");
+
   }, 1500);
+
 })();
+
+
+
 
 
 function initNavbar() {
 
+
+
   /* ===========================================================
+
      RÉGLAGES
+
   =========================================================== */
+
   // Couleurs par mode : main = navbar / titres du menu, accent = liens et bordures
+
   // Autres couleurs de la charte, disponibles : rgb(200,210,0), rgb(242,149,51)
+
   const COLORS = {
+
     debordement:   { main: "rgb(0,158,224)", accent: "rgb(67,84,129)" },
+
     ruissellement: { main: "rgb(151,190,13)",  accent: "rgb(0,144,54)" }
+
   };
+
   const REDIRECT_ON_SWITCH = false;   // true : va à <mode>/index.html quand on bascule
 
+
+
   /* -----------------------------------------------------------
+
      1) Récupérer la navbar Quarto
+
   ----------------------------------------------------------- */
+
   const navbar = document.querySelector("nav.navbar");
+
   if (!navbar) return;
 
+
+
   // Ne laisse jamais la navbar masquée si on sort plus tôt
+
   const afficherNavbar = () => navbar.classList.add("nav-ready");
 
+
+
   /* -----------------------------------------------------------
+
      2) Bouton Menu
+
   ----------------------------------------------------------- */
+
   const menuButton = document.createElement("button");
+
   menuButton.id = "menuButton";
+
   menuButton.style = `
+
     background: #ffffff;
+
     border: 1px solid #d0d0d0;
+
     width: 50px;
+
     height: 50px;
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
+
     border-radius: 4px;
+
     margin-right: 14px;
+
     box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+
     cursor: pointer;
+
     margin-top: 5px;
+
   `;
+
   menuButton.innerHTML = `
+
     <svg width="30" height="30" viewBox="0 0 24 24" fill="#444">
+
       <rect x="3" y="6" width="18" height="2"></rect>
+
       <rect x="3" y="11" width="18" height="2"></rect>
+
       <rect x="3" y="16" width="18" height="2"></rect>
+
     </svg>
+
   `;
+
+
 
   const brandContainer = navbar.querySelector(".navbar-brand-container");
+
   if (!brandContainer) { afficherNavbar(); return; }
+
   brandContainer.parentNode.insertBefore(menuButton, brandContainer);
 
+
+
   /* -----------------------------------------------------------
+
      3) Récupérer le collapse Quarto (menu YAML) et le cloner
+
   ----------------------------------------------------------- */
+
   const collapse =
+
     document.getElementById("quarto-navbar-collapse") ||
+
     document.getElementById("navbarCollapse");
+
   if (!collapse) { afficherNavbar(); return; }
 
+
+
   const collapseClone = collapse.cloneNode(true);
+
   const toolsOriginal = collapse.querySelector(".quarto-navbar-tools");
+
   const toolsClone = toolsOriginal ? toolsOriginal.cloneNode(true) : null;
+
   collapse.remove();
 
+
+
   /* -----------------------------------------------------------
+
      4) Créer le sideMenu
+
   ----------------------------------------------------------- */
+
   const sideMenu = document.createElement("div");
+
   sideMenu.id = "sideMenu";
+
   sideMenu.style = `
+
     position: fixed;
+
     top: var(--navbar-height);
+
     left: 0;
+
     width: 320px;
+
     height: calc(100% - var(--navbar-height));
+
     background: white;
+
     border-right: 1px solid #ccc;
+
     box-shadow: 2px 0 6px rgba(0,0,0,0.2);
+
     padding-right: 5px;
+
     overflow-y: hidden;
+
     transform: translateX(-100%);
+
     transition: transform 0.3s ease;
+
     z-index: 2000;
+
   `;
+
   sideMenu.innerHTML = `
+
     <div class="accordion" style="padding:15px 0 0 15px;" id="menuAccordion"></div>
+
     <hr>
+
     <div id="toolsContainer"></div>
+
   `;
+
   document.body.appendChild(sideMenu);
 
+
+
   const accordion = sideMenu.querySelector("#menuAccordion");
+
   const toolsContainer = sideMenu.querySelector("#toolsContainer");
 
+
+
   /* -----------------------------------------------------------
+
      5) Transformer le menu YAML en accordéon (avec étiquette de mode)
+
   ----------------------------------------------------------- */
+
   const clean = (txt) => txt.replace(/_/g, "").replace(/\s+/g, " ").trim();
 
+
+
   // Lien du menu : icône et texte dans deux éléments distincts (le soulignement ne touche que le texte)
+
   function buildMenuLink(href, text, icon, extraClass) {
+
     const a = document.createElement("a");
+
     a.href = href;
+
     a.className = "menu-link " + extraClass;
+
     if (icon) {
+
       const ic = icon.cloneNode(true);
+
       ic.classList.add("menu-icon");
+
       ic.style.margin = "0";
+
       a.appendChild(ic);
+
     }
+
     const span = document.createElement("span");
+
     span.className = "menu-text";
+
     span.textContent = text;
+
     a.appendChild(span);
+
     return a;
+
   }
+
+
 
   collapseClone.querySelectorAll("li.nav-item, li.dropdown").forEach((item, index) => {
 
+
+
     const link = item.querySelector("a.nav-link, a.dropdown-toggle");
+
     const submenu = item.querySelector("ul.dropdown-menu");
 
+
+
     // Ignore les <li> sans lien ni sous-menu
+
     if (!link && !submenu) return;
+
+
 
     const title = link ? clean(link.innerText) : "Menu";
 
+
+
     // Mode de l'entrée, déduit du dossier de ses liens
+
     const probe = submenu ? submenu.querySelector("a.dropdown-item") : link;
+
     const p = probe ? probe.pathname : "";
+
     const mode = p.includes("/debordement/") ? "debordement"
+
                : p.includes("/ruissellement/") ? "ruissellement"
+
                : "";   // "" = visible dans les deux modes
 
+
+
     /* CAS 1 : item SANS sous-menu */
+
     if (!submenu) {
+
       const linkEl = buildMenuLink(link.href, title, link.querySelector("i"), "mb-3");
 
+
+
       linkEl.dataset.mode = mode;
+
       accordion.appendChild(linkEl);
+
       return;
+
     }
 
+
+
     /* CAS 2 : item AVEC sous-menu */
+
     const id = "acc" + index;
 
+
+
     const accItem = document.createElement("div");
+
     accItem.className = "accordion-item";
+
     accItem.innerHTML = `
+
       <h2 class="accordion-header">
+
         <button class="accordion-button collapsed" type="button"
+
           data-bs-toggle="collapse" data-bs-target="#${id}">
+
           ${title}
+
         </button>
+
       </h2>
+
       <div id="${id}" class="accordion-collapse collapse" data-bs-parent="#menuAccordion">
+
         <div class="accordion-body"></div>
+
       </div>
+
     `;
+
+
 
     const body = accItem.querySelector(".accordion-body");
 
+
+
     submenu.querySelectorAll("a.dropdown-item").forEach(sub => {
+
       body.appendChild(buildMenuLink(sub.href, clean(sub.textContent), sub.querySelector("i"), "mb-2"));
+
     });
 
+
+
     accItem.dataset.mode = mode;
+
     accordion.appendChild(accItem);
+
   });
 
+
+
   /* -----------------------------------------------------------
+
      6) Tools dans le sideMenu
+
   ----------------------------------------------------------- */
+
   if (toolsClone) toolsContainer.appendChild(toolsClone);
 
+
+
   /* -----------------------------------------------------------
+
      7) Toggle du sideMenu
+
   ----------------------------------------------------------- */
+
   menuButton.onclick = () => {
+
     const isOpen = sideMenu.style.transform === "translateX(0%)";
+
     sideMenu.style.transform = isOpen ? "translateX(-100%)" : "translateX(0%)";
+
     menuButton.classList.toggle("rotated", !isOpen);
+
   };
 
+
+
   /* -----------------------------------------------------------
+
      8) Hauteur de la navbar (responsive)
+
   ----------------------------------------------------------- */
+
   function updateLayoutHeights() {
+
     const navbarHeight = navbar.getBoundingClientRect().height;
+
     document.documentElement.style.setProperty("--navbar-height", navbarHeight + "px");
+
     // window.map est d'abord l'élément <div id="map"> : la carte n'existe qu'après le chargement des données
+
     if (window.map && typeof window.map.resize === "function") window.map.resize();
+
   }
+
   updateLayoutHeights();
+
   window.addEventListener("resize", updateLayoutHeights);
+
   window.addEventListener("orientationchange", updateLayoutHeights);
 
+
+
   /* -----------------------------------------------------------
+
      9) Switch Débordement / Ruissellement + couleurs par mode
+
   ----------------------------------------------------------- */
+
   const style = document.createElement("style");
+
   style.textContent = `
+
     :root { --mode-main: ${COLORS.debordement.main}; --mode-accent: ${COLORS.debordement.accent}; }
 
+
+
     /* --- Navbar --- */
+
     nav.navbar { background-color: var(--mode-main) !important; transition: background-color .3s ease; }
+
     nav.navbar .navbar-title, nav.navbar .navbar-brand, nav.navbar a { color: #fff !important; }
 
+
+
     /* --- Logos : pastille blanche pour qu'ils ressortent sur la couleur du mode --- */
+
     nav.navbar img {
+
       background: #fff;
+
       padding: 4px 8px;
+
       border-radius: 6px;
+
       box-sizing: content-box;
+
       margin: 0 4px;
+
     }
+
     /* Variante : logos tout blancs (décommenter, et supprimer la règle ci-dessus)
+
     nav.navbar img { filter: brightness(0) invert(1); }
+
     */
 
+
+
     /* --- Bouton menu --- */
+
     #menuButton { border: 2px solid var(--mode-accent) !important; }
+
     #menuButton svg { fill: var(--mode-main); transition: fill .3s ease; }
 
+
+
     /* --- Menu latéral --- */
+
     #sideMenu { border-right: 5px solid var(--mode-main) !important; transition: transform .3s ease, border-color .3s ease; }
+
     #sideMenu .accordion-button { color: var(--mode-main); font-weight: 600; box-shadow: none; }
+
     #sideMenu .accordion-button:not(.collapsed) { background-color: var(--mode-main); color: #fff; }
+
     #sideMenu .accordion-button:not(.collapsed)::after { filter: brightness(0) invert(1); }
+
     #sideMenu .accordion-body a, #sideMenu #menuAccordion > a { color: var(--mode-accent); text-decoration: none; }
+
     #sideMenu .accordion-body a:hover, #sideMenu #menuAccordion > a:hover { color: var(--mode-main); }
 
+
+
     /* Liens du menu : icône et texte en flex, soulignement uniquement sur le texte (évite le trait sous Firefox) */
+
     #sideMenu a.menu-link { display: flex !important; align-items: center; gap: .5rem; text-decoration: none !important; }
+
     #sideMenu a.menu-link:hover { text-decoration: none !important; }
+
     #sideMenu a.menu-link:hover .menu-text { text-decoration: underline; }
+
     #sideMenu a.menu-link .menu-icon { flex-shrink: 0; text-decoration: none; }
+
     #sideMenu #toolsContainer a { text-decoration: none; }
 
+
+
     /* --- Switch --- */
+
     .mode-switch { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 10;
+
                    display: flex; align-items: center; gap: .6rem; }
+
     .mode-switch label.lbl { margin: 0; cursor: pointer; font-size: .9rem; color: #fff; opacity: .65; user-select: none; }
+
     .mode-switch label.lbl.active { opacity: 1; font-weight: 700; }
 
+
+
     .mode-track { position: relative; display: inline-block; width: 54px; height: 28px; margin: 0; cursor: pointer; }
+
     .mode-track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+
     .mode-track .slider { position: absolute; inset: 0; border: 2px solid #fff; border-radius: 28px;
+
                           background: rgba(255,255,255,.25); transition: background .25s ease; }
+
     .mode-track .slider::before { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px;
+
                                   border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
+
                                   transition: transform .25s ease; }
+
     .mode-track input:checked + .slider::before { transform: translateX(26px); }
+
     .mode-switch.indispo { cursor: not-allowed; }
+
     .mode-switch.indispo .mode-track, .mode-switch.indispo label.lbl { cursor: not-allowed; }
+
     .mode-switch.indispo .mode-track input { pointer-events: none; }
+
     .mode-switch.indispo .mode-track { opacity: .4; }
+
     .mode-switch.indispo label.lbl:not(.active) { opacity: .4; text-decoration: line-through; }
+
     .mode-track input:focus-visible + .slider { outline: 2px solid #fff; outline-offset: 2px; }
 
+
+
     /* La navbar peut passer à la ligne : le switch descend sous les logos et le titre */
+
     nav.navbar {
+
       flex-wrap: wrap !important;
+
       height: auto !important;          /* une hauteur fixée ailleurs empêcherait la 2e ligne */
+
       overflow: visible !important;
+
     }
+
     nav.navbar > .container-fluid,
+
     nav.navbar > .navbar-container { flex: 1 1 100%; }
+
     .mode-switch.below {
+
       position: static; transform: none; width: 100%;
+
       justify-content: flex-end; padding: 4px 16px 8px;
+
     }
+
+
 
     @media (max-width: 768px) {
+
       .mode-switch { gap: .3rem; right: 8px; }
+
       .mode-switch label.lbl { font-size: .75rem; }
+
     }
+
   `;
+
   document.head.appendChild(style);
 
+
+
   const switchEl = document.createElement("div");
+
   switchEl.className = "mode-switch";
+
   switchEl.innerHTML = `
+
     <label class="lbl" id="lbl-deb" for="mode-toggle">Débordement</label>
+
     <label class="mode-track">
+
       <input type="checkbox" id="mode-toggle" role="switch" aria-label="Basculer entre débordement et ruissellement">
+
       <span class="slider"></span>
+
     </label>
+
     <label class="lbl" id="lbl-ruis" for="mode-toggle">Ruissellement</label>
+
   `;
 
+
+
   // Placé en absolu tout à droite de la navbar, indépendamment de sa structure interne
+
   if (getComputedStyle(navbar).position === "static") navbar.style.position = "relative";
+
   navbar.appendChild(switchEl);
+
+
 
   const toggle = switchEl.querySelector("#mode-toggle");
 
+
+
   // Indicateur disponible pour un seul aléa : le switch est grisé
+
   (function () {
+
     const modes = window.INDICATEUR && window.INDICATEUR.modes;
+
     if (!modes) return;
+
     const dispo = Object.keys(modes);
+
     if (dispo.length >= 2) return;
+
     const manquant = dispo[0] === "debordement" ? "ruissellement" : "débordement";
+
     switchEl.classList.add("indispo");
+
     toggle.disabled = true;
+
     switchEl.title = "Cet indicateur n'est pas disponible pour le " + manquant;
+
   })();
 
+
+
   function applyMode(m) {
+
     // Menu : n'affiche que les entrées du mode (ou communes)
+
     accordion.querySelectorAll(":scope > [data-mode]").forEach(el => {
+
       el.style.display = (el.dataset.mode === "" || el.dataset.mode === m) ? "" : "none";
+
     });
+
     // Couleurs
+
     const c = COLORS[m];
+
     document.documentElement.style.setProperty("--mode-main", c.main);
+
     document.documentElement.style.setProperty("--mode-accent", c.accent);
+
     // Switch
+
     toggle.checked = (m === "ruissellement");
+
     switchEl.querySelector("#lbl-deb").classList.toggle("active", m === "debordement");
+
     switchEl.querySelector("#lbl-ruis").classList.toggle("active", m === "ruissellement");
+
     try { localStorage.setItem("mode", m); } catch (e) {}
+
   }
+
+
 
   // Mode initial : dossier de la page, sinon dernier choix, sinon débordement
+
   let mode = "debordement";
+
   if (location.pathname.includes("/ruissellement/")) {
+
     mode = "ruissellement";
+
   } else if (!location.pathname.includes("/debordement/")) {
+
     try { mode = localStorage.getItem("mode") || mode; } catch (e) {}
+
   }
 
+
+
   toggle.addEventListener("change", () => {
+
     const m = toggle.checked ? "ruissellement" : "debordement";
+
     const fichier = location.pathname.split("/").pop();
+
     const dansUnAlea = /\/(debordement|ruissellement)\//.test(location.pathname);
 
+
+
     // Même indicateur dans l'autre dossier, s'il existe
+
     if (dansUnAlea && fichier && fichier !== "index.html") {
+
       const racine = location.pathname.replace(/(debordement|ruissellement)\/[^/]*$/, "");
+
       const cible = racine + m + "/" + fichier;
 
+
+
       // Bascule à chaud sans recharger la page : toutes les couches communes
+
       // restent en mémoire, seules les données propres à l'aléa permutent.
+
       if (typeof window.basculerAleaCarte === "function") {
+
         applyMode(m);
+
         try { history.pushState({ mode: m }, "", cible); } catch (e) {}
+
         window.basculerAleaCarte(m);
+
         return;
+
       }
 
+
+
       const carte = window.map;
+
       const caseBat = (window.layersListDiv && window.layersListDiv.querySelector("#batimentsLayer"))
+
         || document.getElementById("batimentsLayer");
+
       const batActif = Boolean(
+
         (carte && typeof carte.getLayer === "function"
+
           && carte.getLayer("batimentsLayer")
+
           && carte.getLayoutProperty("batimentsLayer", "visibility") !== "none")
+
         || (caseBat && caseBat.checked)
+
       );
+
       let vueASauver = null;
+
       if (batActif && carte && typeof carte.getZoom === "function") {
+
         const c = carte.getCenter();
+
         vueASauver = {
+
           zoom: carte.getZoom(),
+
           lng: c.lng,
+
           lat: c.lat,
+
           pitch: carte.getPitch(),
+
           bearing: carte.getBearing()
+
         };
+
       }
+
       fetch(location.origin + cible, { method: "HEAD" })
+
         .then(r => {
+
           if (r.ok) {
+
             try {
+
               if (vueASauver) {
+
                 sessionStorage.setItem("observatoire-vue-batiments", JSON.stringify(vueASauver));
+
               } else {
+
                 sessionStorage.removeItem("observatoire-vue-batiments");
+
               }
+
             } catch (e) {}
+
             location.href = location.origin + cible;
+
           } else {
+
             applyMode(m);
+
           }
+
         })
+
         .catch(() => applyMode(m));
+
       return;
+
     }
+
+
 
     applyMode(m);
 
+
+
     if (REDIRECT_ON_SWITCH) {
+
       const re = /(debordement|ruissellement)\/[^\/]*$/;
+
       const root = re.test(location.pathname)
+
         ? location.pathname.replace(re, "")
+
         : location.pathname.replace(/[^\/]*$/, "");
+
       location.href = location.origin + root + m + "/index.html";
+
     }
+
   });
 
+
+
   window.addEventListener("popstate", () => {
+
     if (typeof window.basculerAleaCarte !== "function") return;
+
     const m = location.pathname.includes("/ruissellement/") ? "ruissellement"
+
       : location.pathname.includes("/debordement/") ? "debordement" : null;
+
     if (m) {
+
       applyMode(m);
+
       window.basculerAleaCarte(m);
+
     }
+
   });
+
+
 
   applyMode(mode);
 
+
+
   /* -----------------------------------------------------------
+
      10) Switch sous les logos/titre quand il n'y a plus la place
+
   ----------------------------------------------------------- */
+
   // Bord droit du contenu réel (logos + titre), sans compter les conteneurs étirés
+
   function brandRight() {
+
     let right = menuButton.getBoundingClientRect().right;
+
     const walker = document.createTreeWalker(brandContainer, NodeFilter.SHOW_ALL);
+
     let n;
+
     while ((n = walker.nextNode())) {
+
       let r = null;
+
       if (n.nodeType === 3 && n.textContent.trim()) {
+
         const range = document.createRange();
+
         range.selectNodeContents(n);
+
         r = range.getBoundingClientRect();
+
       } else if (n.nodeType === 1 && n.tagName === "IMG") {
+
         r = n.getBoundingClientRect();
+
       }
+
       if (r && r.width > 0) right = Math.max(right, r.right);
+
     }
+
     return right;
+
   }
+
+
 
   function checkSwitchLayout() {
+
     switchEl.classList.remove("below");               // mesure en position normale (à droite)
+
     const switchLeft = switchEl.getBoundingClientRect().left;
+
     if (brandRight() + 16 > switchLeft) switchEl.classList.add("below");
+
     updateLayoutHeights();                            // la navbar a pu changer de hauteur
+
   }
 
+
+
   checkSwitchLayout();
+
   window.addEventListener("resize", checkSwitchLayout);
+
   window.addEventListener("orientationchange", checkSwitchLayout);
+
   brandContainer.querySelectorAll("img").forEach(img => {
+
     if (!img.complete) img.addEventListener("load", checkSwitchLayout);
+
   });
+
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkSwitchLayout);
+
   setTimeout(checkSwitchLayout, 300);
 
+
+
   // La navbar est prête : on la révèle
+
   afficherNavbar();
+
 }
 
+
+
 // Démarrage dès que le DOM est prêt (sans attendre images, tuiles et PMTiles)
+
 if (document.readyState === "loading") {
+
   document.addEventListener("DOMContentLoaded", initNavbar);
+
 } else {
+
   initNavbar();
+
 }
+
 </script>
+
 <script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 <script src="../site_libs/core-js-2.5.3/shim.min.js"></script>
@@ -597,9 +1079,9 @@ if (document.readyState === "loading") {
 
 <script src="../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
 
-<link href="../site_libs/reactable-0.4.5/reactable.css" rel="stylesheet">
+<link href="../site_libs/reactable-0.4.4/reactable.css" rel="stylesheet">
 
-<script src="../site_libs/reactable-binding-0.4.5/reactable.js"></script>
+<script src="../site_libs/reactable-binding-0.4.4/reactable.js"></script>
 
 <script>
   (function () {
@@ -2908,13 +3390,7 @@ Données sources
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">unite   =</span> <span class="st">"nombre"</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Warning: le package 'sf' a été compilé avec la version R 4.6.1</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Linking to GEOS 3.14.1, GDAL 3.12.1, PROJ 9.7.1; sf_use_s2() is TRUE</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: le package 'dplyr' a été compilé avec la version R 4.6.1</code></pre>
+<pre><code>Linking to GEOS 3.13.1, GDAL 3.10.2, PROJ 9.5.1; sf_use_s2() is TRUE</code></pre>
 </div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
@@ -2930,15 +3406,9 @@ Attachement du package : 'dplyr'</code></pre>
 
     intersect, setdiff, setequal, union</code></pre>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: le package 'reactable' a été compilé avec la version R 4.6.1</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: le package 'htmlwidgets' a été compilé avec la version R 4.6.1</code></pre>
-</div>
 <div class="cell-output-display">
-<div class="reactable html-widget html-fill-item" id="htmlwidget-8efba1bc186d0f7332fa" style="width:auto;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-8efba1bc186d0f7332fa">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"Code INSEE":["86015","86052","86111","86138","86027","86157","86189","79064","86198","86213","86068","86297","86097","79029","86253","87069","86045","86088","86047","86271","86194","86115","86233","16264","86236","16065","86075","86190","86200","86293","16016","86070","86281","86249","86127","86091","86142","37005","86124","86228","86054","16001","16164","86042","16181","16249","37148","37187","37190","79074","79084","79087","79092","79095","79124","86046","79163","79177","86048","79201","79225","79243","79256","79267","79278","79306","79316","79336","79338","79341","86002","86006","86007","86014","86016","86020","86024","86028","86029","86031","86034","86038","86040","86041","86051","86053","86055","86058","86059","86061","86062","86064","86065","86072","86073","86074","86076","86077","86080","86083","86098","86085","86086","86092","86095","86096","86099","86176","86100","86103","86195","86105","86107","86256","86299","86112","86300","86113","86114","86116","86121","86122","86125","86126","86128","86130","86131","86133","86135","86139","86140","86141","86143","86145","86147","86148","86153","86257","86158","86160","86163","86164","86165","86170","86174","86177","79164","86290","86178","86180","86182","86292","86183","86184","86186","86187","86191","86192","86193","86202","86204","86209","86214","86221","86224","86226","86234","86239","86241","86242","86245","86246","86248","86255","86258","86261","86263","86264","86265","86268","86276","86280","86284","86285","16106","86294","86296","86298","87163","86094","86279","86119","86162","86275","79023","86102","87097","79313","86203","86032","79176","86010","86011","79136","86009","79120","86003","86082","79148","79339","79340","86235","86289","86066","79105","87028","86039","79114","86123","79326","86050","16128","86017","86019","86244","16007","79297","79301","79354","86001","86081","86120","86171","86211","86272","79230","86152","79174","86159","86286","86222","79307","86254","79175","86172","86262","79121","87139"],"Commune":["Availles-Limouzine","Champagné-Saint-Hilaire","Ingrandes","Luchapt","Biard","Mignaloux-Beauvoir","Payroux","Fontivillié","Pouillé","Rouillé","Chaunay","Vouneuil-sous-Biard","La Ferrière-Airoux","Beaulieu-sous-Parthenay","Sanxay","Gajoubert","Celle-Lévescault","Croutelle","Cernay","Thurageau","Poitiers","Jaunay-Marigny","Valdivienne","Pleuville","Saint-Pierre-de-Maillé","Brillac","Chouppes","Persac","Pressac","Vivonne","Ansac-sur-Vienne","Chauvigny","Saint-Martin-la-Pallu","Saires","Leigné-sur-Usseau","Curzay-sur-Vonne","Maillé","Antogny-le-Tillac","Lavoux","Saint-Laurent-de-Jourdes","Champniers","Abzac","Hiesse","Buxeuil","Lessac","Oradour-Fanais","Marigny-Marmande","Ports-sur-Vienne","Pussigny","La Chapelle-Pouilloux","Chenay","Chey","Clavé","Clussais-la-Pommeraie","Les Forges","Cenon-sur-Vienne","Mairé-Levescault","Messé","Chabournay","Pamproux","Reffannes","Saint-Coutant","Saint-Germier","Saint-Lin","Saint-Martin-du-Fouilloux","Saurais","Soudan","Vançais","Vanzay","Vautebis","Amberre","Antigny","Antran","Availles-en-Châtellerault","Avanton","Bellefonds","Béruges","Bignoux","Blanzay","Bonnes","Bouresse","Brion","La Bussière","Buxerolles","Champagné-le-Sec","Champigny en Rochereau","La Chapelle-Bâton","La Chapelle-Moulière","Chapelle-Viviers","Charroux","Chasseneuil-du-Poitou","Château-Garnier","Château-Larcher","Chenevelles","Cherves","Chiré-en-Montreuil","Cissé","Civaux","Cloué","Coulombiers","Fleix","Coussay","Coussay-les-Bois","Dangé-Saint-Romain","Dissay","Doussay","Fleuré","Nérignac","Fontaine-le-Comte","Gençay","Port-de-Piles","Gizay","Gouex","Savigny-Lévescault","Vouzailles","L'Isle-Jourdain","Yversay","Iteuil","Jardres","Jazeneuil","Latillé","Lauthiers","Leigné-les-Bois","Leignes-sur-Fontaine","Lencloître","Leugny","Lhommaizé","Ligugé","Liniers","Lusignan","Lussac-les-Châteaux","Magné","Mairé","Marçay","Marigny-Chemereau","Marnay","Mazerolles","Savigny-sous-Faye","Migné-Auxances","Mirebeau","Montamisé","Monthoiron","Montmorillon","Moulismes","Naintré","Neuville-de-Poitou","Maisonnay","La Villedieu-du-Clain","Nieuil-l'Espoir","Nouaillé-Maupertuis","Orches","Villiers","Les Ormes","Ouzilly","Oyré","Paizay-le-Sec","Pindray","Plaisance","Pleumartin","La Puye","Quinçay","Roches-Prémarie-Andillé","Saint-Benoît","Saint-Genest-d'Ambière","Saint-Gervais-les-Trois-Clochers","Saint-Julien-l'Ars","Saint-Martin-l'Ars","Sainte-Radégonde","Saint-Rémy-sur-Creuse","Saint-Romain","Senillé-Saint-Sauveur","Saint-Savin","Saint-Secondin","Savigné","Scorbé-Clairvaux","Sèvres-Anxaumont","Smarves","Sommières-du-Clain","Sossais","Tercé","Usson-du-Poitou","Vellèches","Vernon","Verrières","Confolens","Vouillé","Voulon","Vouneuil-sur-Vienne","Saint-Martial-sur-Isop","Dienné","Vaux-sur-Vienne","Joussé","Mondion","Usseau","Avon","Frozes","Val d'Issoire","Sepvret","Queaux","Bonneuil-Matours","Ménigoute","Aslonnes","Asnières-sur-Blour","Alloinay","Archigny","La Ferrière-en-Parthenay","Anché","Valence-en-Poitou","Lezay","Vasles","Vausseroux","Saint-Maurice-la-Clouère","Le Vigeant","Châtellerault","Les Châteliers","Val-d'Oire-et-Gartempe","Brux","Exireuil","Boivre-la-Vallée","Thénezay","Chalandray","Épenède","Ayron","Beaumont Saint-Cyr","Saint-Sauvant","Alloue","Sainte-Soline","Saint-Vincent-la-Châtre","Vouhé","Adriers","Colombiers","Lathus-Saint-Rémy","Moussac","Romagne","Thuré","Rom","Mauprévoir","Melle","Millac","Verrue","Saint-Georges-lès-Baillargeaux","Sauzé-entre-Bois","Saulgé","Melleran","Mouterre-sur-Blourde","Sillars","Fomperron","Saint-Bonnet-de-Bellac"],"Population":[1287,994,1704,248,1908,5224,463,764,731,2521,1201,6245,334,676,548,148,1373,937,478,732,89472,7597,2728,314,852,607,801,718,551,4505,816,7037,5663,124,453,374,640,492,1179,196,354,513,238,901,534,341,605,353,160,171,456,547,352,571,103,1690,562,211,1258,1685,386,277,259,305,252,182,424,225,242,127,565,543,1156,1738,2227,250,1538,1083,804,1686,623,221,301,10253,213,1890,350,730,564,1046,4776,601,1046,442,516,923,2875,1205,492,1143,144,260,913,2968,3143,680,1108,117,3971,1681,548,364,473,1247,563,1146,636,2989,1250,797,1483,68,565,644,2490,370,912,3429,586,2556,2261,672,174,1119,603,714,853,377,6276,2144,3710,672,5867,361,5954,5465,250,1526,2680,2955,356,955,1620,954,964,474,248,177,1208,604,2113,2174,7306,1211,1318,2871,369,184,453,390,1724,816,531,1265,2177,2354,2941,738,414,1134,1226,349,721,930,2726,3707,468,2278,146,583,543,309,118,582,63,612,1031,638,570,2096,856,1130,189,905,1060,762,329,4323,2013,1666,330,1310,656,31105,452,1712,765,1562,3041,1398,794,191,1087,2941,1298,481,345,599,351,701,1418,1214,433,803,2787,798,590,5790,467,382,4345,2259,1005,479,167,571,388,456],"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner":[0,0,0,0,0,0,0,"NA",0,0,0,0,0,"NA",0,0,0,0,0,0,2,0,0,"NA","NA","NA","NA",0,0,1,"NA",1,1,"NA",1,0,0,0,0,0,0,0,0,"NA",0,1,"NA","NA",0,0,"NA","NA","NA",0,0,0,0,0,0,"NA",0,0,0,"NA",0,"NA","NA",0,0,0,"NA","NA",0,0,0,0,0,0,"NA",1,0,0,"NA",0,"NA",0,0,0,0,"NA",0,0,0,0,"NA",0,0,0,0,0,0,0,"NA",0,0,0,0,0,0,0,"NA",0,1,0,0,0,0,0,0,0,0,0,"NA",0,0,"NA",0,0,0,0,0,0,"NA",0,0,0,0,0,0,0,0,0,"NA",0,0,0,"NA",0,0,1,"NA",0,0,0,0,0,"NA","NA","NA",0,0,0,1,0,"NA",0,0,0,"NA",0,0,"NA",0,"NA",0,0,0,0,"NA",0,0,0,0,0,"NA",1,1,0,0,0,0,0,0,0,"NA",0,"NA","NA",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,"NA",0,"NA",0,"NA",0,0,0,"NA",0,0,"NA",0,0,"NA",0,0,0,0,0,"NA",0,"NA",0,0,"NA","NA",0,0,0,"NA"]},"columns":[{"id":"Code INSEE","name":"Code INSEE","type":"character","align":"center"},{"id":"Commune","name":"Commune","type":"character","align":"center"},{"id":"Population","name":"Population","type":"numeric","format":{"cell":{"separators":true,"locales":"fr-FR"},"aggregated":{"separators":true,"locales":"fr-FR"}},"align":"center"},{"id":"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner","name":"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner","type":"numeric","cell":["Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","2","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Non concerné","Aucun","Aucun","1","Non concerné","1","1","Non concerné","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","1","Non concerné","Non concerné","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","1","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","1","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Aucun","Aucun","Aucun","1","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","1","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","1","Aucun","Aucun","1","Non concerné","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Non concerné"],"na":"Non concerné","align":"center"}],"resizable":true,"filterable":true,"defaultPageSize":10,"highlight":true,"striped":true,"theme":{"borderColor":"#E0E0E0","stripedColor":"#f5f5f5","highlightColor":"#7591e5","cellPadding":"8px 12px","style":{"fontFamily":"Avenir, Arial, sans-serif","fontSize":"16px","fontWeight":"400","textAlign":"center"},"headerStyle":{"fontFamily":"Avenir, Arial, sans-serif","fontWeight":"600","textAlign":"center","fontSize":"16px","alignItems":"center","backgroundColor":"#e5f0f0","borderRadius":"8px","color":"cadetblue"}},"dataKey":"ff689f92e362357ef5b0723567a6ce2f"},"children":[]},"class":"reactR_markup"},"evals":[],"jsHooks":[]}</script>
+<div class="reactable html-widget html-fill-item" id="htmlwidget-068148429cc0a57a4b8a" style="width:auto;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-068148429cc0a57a4b8a">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"Code INSEE":["86015","86052","86111","86138","86027","86157","86189","79064","86198","86213","86068","86297","86097","79029","86253","87069","86045","86088","86047","86271","86194","86115","86233","16264","86236","16065","86075","86190","86200","86293","16016","86070","86281","86249","86127","86091","86142","37005","86124","86228","86054","16001","16164","86042","16181","16249","37148","37187","37190","79074","79084","79087","79092","79095","79124","86046","79163","79177","86048","79201","79225","79243","79256","79267","79278","79306","79316","79336","79338","79341","86002","86006","86007","86014","86016","86020","86024","86028","86029","86031","86034","86038","86040","86041","86051","86053","86055","86058","86059","86061","86062","86064","86065","86072","86073","86074","86076","86077","86080","86083","86098","86085","86086","86092","86095","86096","86099","86176","86100","86103","86195","86105","86107","86256","86299","86112","86300","86113","86114","86116","86121","86122","86125","86126","86128","86130","86131","86133","86135","86139","86140","86141","86143","86145","86147","86148","86153","86257","86158","86160","86163","86164","86165","86170","86174","86177","79164","86290","86178","86180","86182","86292","86183","86184","86186","86187","86191","86192","86193","86202","86204","86209","86214","86221","86224","86226","86234","86239","86241","86242","86245","86246","86248","86255","86258","86261","86263","86264","86265","86268","86276","86280","86284","86285","16106","86294","86296","86298","87163","86094","86279","86119","86162","86275","79023","86102","87097","79313","86203","86032","79176","86010","86011","79136","86009","79120","86003","86082","79148","79339","79340","86235","86289","86066","79105","87028","86039","79114","86123","79326","86050","16128","86017","86019","86244","16007","79297","79301","79354","86001","86081","86120","86171","86211","86272","79230","86152","79174","86159","86286","86222","79307","86254","79175","86172","86262","79121","87139"],"Commune":["Availles-Limouzine","Champagné-Saint-Hilaire","Ingrandes","Luchapt","Biard","Mignaloux-Beauvoir","Payroux","Fontivillié","Pouillé","Rouillé","Chaunay","Vouneuil-sous-Biard","La Ferrière-Airoux","Beaulieu-sous-Parthenay","Sanxay","Gajoubert","Celle-Lévescault","Croutelle","Cernay","Thurageau","Poitiers","Jaunay-Marigny","Valdivienne","Pleuville","Saint-Pierre-de-Maillé","Brillac","Chouppes","Persac","Pressac","Vivonne","Ansac-sur-Vienne","Chauvigny","Saint-Martin-la-Pallu","Saires","Leigné-sur-Usseau","Curzay-sur-Vonne","Maillé","Antogny-le-Tillac","Lavoux","Saint-Laurent-de-Jourdes","Champniers","Abzac","Hiesse","Buxeuil","Lessac","Oradour-Fanais","Marigny-Marmande","Ports-sur-Vienne","Pussigny","La Chapelle-Pouilloux","Chenay","Chey","Clavé","Clussais-la-Pommeraie","Les Forges","Cenon-sur-Vienne","Mairé-Levescault","Messé","Chabournay","Pamproux","Reffannes","Saint-Coutant","Saint-Germier","Saint-Lin","Saint-Martin-du-Fouilloux","Saurais","Soudan","Vançais","Vanzay","Vautebis","Amberre","Antigny","Antran","Availles-en-Châtellerault","Avanton","Bellefonds","Béruges","Bignoux","Blanzay","Bonnes","Bouresse","Brion","La Bussière","Buxerolles","Champagné-le-Sec","Champigny en Rochereau","La Chapelle-Bâton","La Chapelle-Moulière","Chapelle-Viviers","Charroux","Chasseneuil-du-Poitou","Château-Garnier","Château-Larcher","Chenevelles","Cherves","Chiré-en-Montreuil","Cissé","Civaux","Cloué","Coulombiers","Fleix","Coussay","Coussay-les-Bois","Dangé-Saint-Romain","Dissay","Doussay","Fleuré","Nérignac","Fontaine-le-Comte","Gençay","Port-de-Piles","Gizay","Gouex","Savigny-Lévescault","Vouzailles","L'Isle-Jourdain","Yversay","Iteuil","Jardres","Jazeneuil","Latillé","Lauthiers","Leigné-les-Bois","Leignes-sur-Fontaine","Lencloître","Leugny","Lhommaizé","Ligugé","Liniers","Lusignan","Lussac-les-Châteaux","Magné","Mairé","Marçay","Marigny-Chemereau","Marnay","Mazerolles","Savigny-sous-Faye","Migné-Auxances","Mirebeau","Montamisé","Monthoiron","Montmorillon","Moulismes","Naintré","Neuville-de-Poitou","Maisonnay","La Villedieu-du-Clain","Nieuil-l'Espoir","Nouaillé-Maupertuis","Orches","Villiers","Les Ormes","Ouzilly","Oyré","Paizay-le-Sec","Pindray","Plaisance","Pleumartin","La Puye","Quinçay","Roches-Prémarie-Andillé","Saint-Benoît","Saint-Genest-d'Ambière","Saint-Gervais-les-Trois-Clochers","Saint-Julien-l'Ars","Saint-Martin-l'Ars","Sainte-Radégonde","Saint-Rémy-sur-Creuse","Saint-Romain","Senillé-Saint-Sauveur","Saint-Savin","Saint-Secondin","Savigné","Scorbé-Clairvaux","Sèvres-Anxaumont","Smarves","Sommières-du-Clain","Sossais","Tercé","Usson-du-Poitou","Vellèches","Vernon","Verrières","Confolens","Vouillé","Voulon","Vouneuil-sur-Vienne","Saint-Martial-sur-Isop","Dienné","Vaux-sur-Vienne","Joussé","Mondion","Usseau","Avon","Frozes","Val d'Issoire","Sepvret","Queaux","Bonneuil-Matours","Ménigoute","Aslonnes","Asnières-sur-Blour","Alloinay","Archigny","La Ferrière-en-Parthenay","Anché","Valence-en-Poitou","Lezay","Vasles","Vausseroux","Saint-Maurice-la-Clouère","Le Vigeant","Châtellerault","Les Châteliers","Val-d'Oire-et-Gartempe","Brux","Exireuil","Boivre-la-Vallée","Thénezay","Chalandray","Épenède","Ayron","Beaumont Saint-Cyr","Saint-Sauvant","Alloue","Sainte-Soline","Saint-Vincent-la-Châtre","Vouhé","Adriers","Colombiers","Lathus-Saint-Rémy","Moussac","Romagne","Thuré","Rom","Mauprévoir","Melle","Millac","Verrue","Saint-Georges-lès-Baillargeaux","Sauzé-entre-Bois","Saulgé","Melleran","Mouterre-sur-Blourde","Sillars","Fomperron","Saint-Bonnet-de-Bellac"],"Population":[1287,994,1704,248,1908,5224,463,764,731,2521,1201,6245,334,676,548,148,1373,937,478,732,89472,7597,2728,314,852,607,801,718,551,4505,816,7037,5663,124,453,374,640,492,1179,196,354,513,238,901,534,341,605,353,160,171,456,547,352,571,103,1690,562,211,1258,1685,386,277,259,305,252,182,424,225,242,127,565,543,1156,1738,2227,250,1538,1083,804,1686,623,221,301,10253,213,1890,350,730,564,1046,4776,601,1046,442,516,923,2875,1205,492,1143,144,260,913,2968,3143,680,1108,117,3971,1681,548,364,473,1247,563,1146,636,2989,1250,797,1483,68,565,644,2490,370,912,3429,586,2556,2261,672,174,1119,603,714,853,377,6276,2144,3710,672,5867,361,5954,5465,250,1526,2680,2955,356,955,1620,954,964,474,248,177,1208,604,2113,2174,7306,1211,1318,2871,369,184,453,390,1724,816,531,1265,2177,2354,2941,738,414,1134,1226,349,721,930,2726,3707,468,2278,146,583,543,309,118,582,63,612,1031,638,570,2096,856,1130,189,905,1060,762,329,4323,2013,1666,330,1310,656,31105,452,1712,765,1562,3041,1398,794,191,1087,2941,1298,481,345,599,351,701,1418,1214,433,803,2787,798,590,5790,467,382,4345,2259,1005,479,167,571,388,456],"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner":[0,0,0,0,0,0,0,"NA",0,0,0,0,0,"NA",0,0,0,0,0,0,2,0,0,"NA","NA","NA","NA",0,0,1,"NA",1,1,"NA",1,0,0,0,0,0,0,0,0,"NA",0,1,"NA","NA",0,0,"NA","NA","NA",0,0,0,0,0,0,"NA",0,0,0,"NA",0,"NA","NA",0,0,0,"NA","NA",0,0,0,0,0,0,"NA",1,0,0,"NA",0,"NA",0,0,0,0,"NA",0,0,0,0,"NA",0,0,0,0,0,0,0,"NA",0,0,0,0,0,0,0,"NA",0,1,0,0,0,0,0,0,0,0,0,"NA",0,0,"NA",0,0,0,0,0,0,"NA",0,0,0,0,0,0,0,0,0,"NA",0,0,0,"NA",0,0,1,"NA",0,0,0,0,0,"NA","NA","NA",0,0,0,1,0,"NA",0,0,0,"NA",0,0,"NA",0,"NA",0,0,0,0,"NA",0,0,0,0,0,"NA",1,1,0,0,0,0,0,0,0,"NA",0,"NA","NA",0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,"NA",0,"NA",0,"NA",0,0,0,"NA",0,0,"NA",0,0,"NA",0,0,0,0,0,"NA",0,"NA",0,0,"NA","NA",0,0,0,"NA"]},"columns":[{"id":"Code INSEE","name":"Code INSEE","type":"character","align":"center"},{"id":"Commune","name":"Commune","type":"character","align":"center"},{"id":"Population","name":"Population","type":"numeric","format":{"cell":{"separators":true,"locales":"fr-FR"},"aggregated":{"separators":true,"locales":"fr-FR"}},"align":"center"},{"id":"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner","name":"Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner","type":"numeric","cell":["Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","2","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Non concerné","Aucun","Aucun","1","Non concerné","1","1","Non concerné","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","1","Non concerné","Non concerné","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","1","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","1","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Non concerné","Non concerné","Aucun","Aucun","Aucun","1","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","1","1","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","Aucun","1","Aucun","Aucun","1","Non concerné","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Non concerné","Aucun","Aucun","Aucun","Aucun","Aucun","Non concerné","Aucun","Non concerné","Aucun","Aucun","Non concerné","Non concerné","Aucun","Aucun","Aucun","Non concerné"],"na":"Non concerné","align":"center"}],"resizable":true,"filterable":true,"defaultPageSize":10,"highlight":true,"striped":true,"theme":{"borderColor":"#E0E0E0","stripedColor":"#f5f5f5","highlightColor":"#7591e5","cellPadding":"8px 12px","style":{"fontFamily":"Avenir, Arial, sans-serif","fontSize":"16px","fontWeight":"400","textAlign":"center"},"headerStyle":{"fontFamily":"Avenir, Arial, sans-serif","fontWeight":"600","textAlign":"center","fontSize":"16px","alignItems":"center","backgroundColor":"#e5f0f0","borderRadius":"8px","color":"cadetblue"}},"dataKey":"ff689f92e362357ef5b0723567a6ce2f"},"children":[]},"class":"reactR_markup"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </div>

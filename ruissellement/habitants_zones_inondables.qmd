@@ -20,8 +20,6 @@ window.INDICATEUR = {
   popupLabel: "Résidents exposés<br>à l'inondation",
   survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} habitants exposés` : "Aucun habitant exposé",
   fiche: { unite: "Nombre d'habitants", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
-  // Informations supplémentaires dans la fenêtre d'un bâtiment
-  popupBatiment: (p, ligne, nb) => p.pop_hab != null ? ligne('Habitants estimés', nb(Math.round(p.pop_hab * 10) / 10)) : '',
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
   modes: {
@@ -120,11 +118,11 @@ source(file.path(racine, "_tableau.R"))
 lib_ind <- "Nombre et proportion de résidents exposés à l'inondation"
 
 creer_tableau(champ = "s31a_pop_hab_zx_q100", libelle = lib_ind,
-              fichier = "debordement_s31a.html", unite = "habitants",
+              fichier = "debordement_s31a.html", unite = "habitants", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
               dossier = file.path(racine, "tableaux"))
 creer_tableau(champ = "s31a_pop_hab_zx_q101", libelle = lib_ind,
-              fichier = "ruissellement_s31a.html", unite = "habitants",
+              fichier = "ruissellement_s31a.html", unite = "habitants", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 

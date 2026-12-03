@@ -88,8 +88,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre d’enjeux / personnes (centres commerciaux, supermarchés, etc.) associés à des zones de concentration\
 :::
@@ -99,8 +98,7 @@ Les centres commerciaux et supermarchés sont des établissements dans lesquels 
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-A partir de la base sirene de l’INSEE, on sélectionne les centres commerciaux et supermarchés qui intersectent la zone inondable et on les comptabilise. Les codes NAF sélectionnés sont : 47.11D, 47.11E, 47.11F (supermarchés, hypermarchés et Magasins multi-commerces). 
-Le résultat est ensuite agrégé à la commune.\
+A partir de la base sirene de l’INSEE, on sélectionne les centres commerciaux et supermarchés qui intersectent la zone inondable et on les comptabilise. Les codes NAF sélectionnés sont : 47.11D, 47.11E, 47.11F (supermarchés, hypermarchés et Magasins multi-commerces). Le résultat est ensuite agrégé à la commune.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
@@ -110,8 +108,7 @@ Cet indicateur ne donne pas une vue exhaustive des zones de concentration de per
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
 ©INSEE GeoSIREN (2025)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false
