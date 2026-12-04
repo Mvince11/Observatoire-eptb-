@@ -1,0 +1,132 @@
+---
+title: "Nombre de logements inondés"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre de logements inondés",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
+  unite: "logements",
+  uniteCourte: "logt.",
+  popupLabel: "Logements inondés",
+  survol: (p, texte) => texte === "1" ? "1 logement inondé" : /^[0-9]/.test(texte) ? `${texte} logements inondés` : "Aucun logement inondé",
+  fiche: { unite: "Nombre de logements", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s32d_nb_logt_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s32d_bat_hab_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q100", {
+        seuils: [5, 15, 50, 150],
+        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s32d.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s32d_nb_logt_zx_q100.json",
+        options: {
+          titre: "Nombre de logements inondés",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s32d_nb_logt_zx_q100",
+          unite: "logements", pas: 10, minInitial: 50, maxInitial: 600
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s32d_nb_logt_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s32d_bat_hab_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q101", {
+        seuils: [5, 15, 50, 150],
+        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s32d.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s32d_nb_logt_zx_q101.json",
+        options: {
+          titre: "Nombre de logements inondés",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s32d_nb_logt_zx_q101",
+          unite: "logements", pas: 10, minInitial: 50, maxInitial: 600
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre de logements inondés\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L'évaluation du nombre de logements inondés permet de rendre compte des dommages causés par une inondation.
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+L'indicateur consiste à compter les logements qui sont dans la zone d'inondation.\
+Le résultat est agrégé à la commune.
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+La nature des bâtiments est issue de la sémantique présente dans la base des bâtiments de la BDTOPO. Cependant, il y a un croisement effectué avec les fichiers fonciers du CEREMA pour déterminer si le bâtiment contient des logements. Ceci peut expliquer que certains bâtments autres que "Résidentiel" soient reconnus comme logements.\
+Cet indicateur est proche de celui qui dénombre le nombre de bâtiments d'habitation en zone inondable. La distinction provient qu'un bâtiment d'habitation peut contenir plusieurs logements (immeubles).
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN BD TOPO - Bâtiments (2025)\
+©CEREMA Fichiers fonciers (2025)
+:::
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre de logements inondés"
+
+creer_tableau(champ = "s32d_nb_logt_zx_q100", libelle = lib_ind,
+              fichier = "debordement_s32d.html", unite = "logements", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s32d_nb_logt_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s32d.html", unite = "logements", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+
+exporter_graphique(champ = "s32d_nb_logt_zx_q100", fichier = "data_s32d_nb_logt_zx_q100.json",
+                   geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
+exporter_graphique(champ = "s32d_nb_logt_zx_q101", fichier = "data_s32d_nb_logt_zx_q101.json",
+                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
+```

@@ -139,7 +139,11 @@ website:
             text: Fragilité électrique
             
         - text: "Urbanisation"
-
+          menu:
+          - href: ruissellement/batiments_habitation.qmd
+            text: Bâtiments d'habitation
+          - href: ruissellement/logements_inondes.qmd
+            text: Nombre de logements  inondés
             
         - text: "Économie"
           menu:

@@ -12,36 +12,54 @@ format:
 ```{=html}
 <script>
 window.INDICATEUR = {
-  nom: "Nombre de logements  inondés",
+  nom: "Nombre de logements inondés",
   donnees: "layers/indicateurs_debce.geojson",
   batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
-  unite: "€",
-  uniteCourte: "€",
-  popupLabel: "Dommages aux logements<br>en zone inondable",
-  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} € de dommages` : "Aucun dommage",
-  resume: (s) => `<strong>${(s.total / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</strong> M€ de dommages · ` +
-                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
-  fiche: { unite: "Montant des dommages (€)", zones: { debordement: "Zone inondable de débordement" } },
+  unite: "logements",
+  uniteCourte: "logt.",
+  popupLabel: "Logements inondés",
+  survol: (p, texte) => texte === "1" ? "1 logement inondé" : /^[0-9]/.test(texte) ? `${texte} logements inondés` : "Aucun logement inondé",
+  fiche: { unite: "Nombre de logements", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Seul l'aléa débordement existe : le switch Débordement / Ruissellement est grisé
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
   modes: {
     debordement: {
       champ: "s32d_nb_logt_zx_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s32d_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q100", {
-        seuils: [264523, 1011092, 2803222, 5709022],
-        labels: ["1 à 264 522 €", "264 523 à 1 011 091 €", "1 011 092 à 2 803 221 €", "2 803 222 à 5 709 021 €", "5 709 022 € et plus"]
+        seuils: [5, 15, 50, 150],
+        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s32d.html",
       graphique: {
         type: "barres",
         url: "layers/data_s32d_nb_logt_zx_q100.json",
         options: {
-          titre: "Nombre de logements  inondés",
-          sousTitre: "Dommages aux logements en euros, par commune (crue centennale)",
+          titre: "Nombre de logements inondés",
+          sousTitre: "Communes exposées à la crue centennale",
           champValeur: "s32d_nb_logt_zx_q100",
-          unite: "€", pas: 100000, minInitial: 0
+          unite: "logements", pas: 10, minInitial: 50, maxInitial: 600
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s32d_nb_logt_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s32d_bat_hab_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q101", {
+        seuils: [5, 15, 50, 150],
+        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s32d.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s32d_nb_logt_zx_q101.json",
+        options: {
+          titre: "Nombre de logements inondés",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s32d_nb_logt_zx_q101",
+          unite: "logements", pas: 10, minInitial: 50, maxInitial: 600
         }
       }
     }
@@ -63,9 +81,10 @@ map = {
 }
 ```
 
-:::::::: {#hidden-content style="display:none;"}
+:::: {#hidden-content style="display:none;"}
+
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
-Nombre de logements  inondés\
+Nombre de logements inondés\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
@@ -86,7 +105,7 @@ Cet indicateur est proche de celui qui dénombre le nombre de bâtiments d'habit
 ©IGN BD TOPO - Bâtiments (2025)\
 ©CEREMA Fichiers fonciers (2025)
 :::
-::::::::
+::::
 
 ```{r}
 #| include: false
@@ -95,38 +114,19 @@ Cet indicateur est proche de celui qui dénombre le nombre de bâtiments d'habit
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Dommages aux logements (€)"
+lib_ind <- "Nombre de logements inondés"
 
 creer_tableau(champ = "s32d_nb_logt_zx_q100", libelle = lib_ind,
-              fichier = "debordement_s32d.html", unite = "euros", na_libelle = "Aucun",
+              fichier = "debordement_s32d.html", unite = "logements", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s32d_nb_logt_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s32d.html", unite = "logements", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 
 exporter_graphique(champ = "s32d_nb_logt_zx_q100", fichier = "data_s32d_nb_logt_zx_q100.json",
                    geojson = file.path(racine, "layers/indicateurs_debce.geojson"), dossier = file.path(racine, "layers"))
+exporter_graphique(champ = "s32d_nb_logt_zx_q101", fichier = "data_s32d_nb_logt_zx_q101.json",
+                   geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"), dossier = file.path(racine, "layers"))
 ```
-
-```{r}
-#| echo: false
-     library(sf)
-     library(dplyr)
-     library(jsonlite)
-     library(stringi)
-# #  
-# # 
-# #  # Charger le GeoJSON
-      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-        st_drop_geometry() %>%
-        select(nom, s32d_nb_logt_zx_q100)
-# #     
-      indicateurs_ruis <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-        st_drop_geometry() %>%
-        select(nom, s32d_nb_logt_zx_q101)
-# # # # # # 
-      write_json(indicateurs_debce, "../layers/data_s32d_nb_logt_zx_q100.json",
-                 auto_unbox = TRUE, na = "null")
-#      
-      write_json(indicateurs_ruis, "../layers/data_s32d_nb_logt_zx_q101.json",
-                 auto_unbox = TRUE, na = "null")
-```
-
