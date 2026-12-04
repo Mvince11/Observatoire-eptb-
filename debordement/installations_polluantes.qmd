@@ -1911,67 +1911,28 @@ creer_tableau(
 )
 ```
 
+
 ```{r}
 #| echo: false
-  # library(sf)
-  # library(dplyr)
-  # library(jsonlite)
- # library(stringi)
-# 
-# # Normalise un nom : minuscules, sans accents, sans espaces ni ponctuation
-# normaliser <- function(x) {
-#   x |>
-#     stri_trans_general("Latin-ASCII") |>
-#     tolower() |>
-#     gsub("[^a-z0-9]+", "-", x = _) |>
-#     gsub("^-|-$", "", x = _)
-# }
-# 
-# # 1) Inventaire des logos disponibles (tous formats)
-# dossier_logos <- "../Images/logo"
-# 
-# logos <- tibble(
-#   fichier = list.files(
-#     dossier_logos,
-#     pattern = "\\.(png|jpg|jpeg|webp|svg|gif)$",
-#     ignore.case = TRUE
-#   )
-# ) |>
-#   mutate(cle = normaliser(tools::file_path_sans_ext(fichier))) |>
-#   distinct(cle, .keep_all = TRUE)     # si une commune a deux fichiers, on garde le premier
-# 
-# # 2) Association par nom de commune
-# indicateurs_debce <- st_read("../Layers/indicateurs_debce.geojson", quiet = TRUE) |>
-#   mutate(cle = normaliser(nom)) |>
-#   left_join(logos, by = "cle") |>
-#   mutate(
-#     image = if_else(
-#       is.na(fichier),
-#       "../Images/logo/defaut.png",                        # logo de secours
-#       paste0("../Images/logo/", sapply(fichier, URLencode))
-#     )
-#   ) |>
-#   select(-cle, -fichier)
-# 
-# # 3) Contrôle : communes sans logo
-# indicateurs_debce |>
-#   st_drop_geometry() |>
-#   filter(image == "../Images/logo/defaut.png") |>
-#   pull(nom)
-# 
-# st_write(
-#   indicateurs_debce,
-#   "../layers/indicateurs_debce.geojson",
-#   delete_dsn = TRUE,                                       # écrase le fichier existant
-#   layer_options = c("RFC7946=YES", "COORDINATE_PRECISION=6")
-# )
-# 
- # Charger le GeoJSON
-#    indicateurs <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-#      st_drop_geometry() %>%
-#      select(nom, s25b_polluant_zx_q100)
-# # # # 
-#    write_json(indicateurs, "../layers/data_s25b_polluant_zx_q100.json",
-#               auto_unbox = TRUE, na = "null")
+     library(sf)
+     library(dplyr)
+     library(jsonlite)
+     library(stringi)
+# #  
+# # 
+# #  # Charger le GeoJSON
+      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+        st_drop_geometry() %>%
+        select(nom, s25b_polluant_zx_q100)
+# #     
+      indicateurs_ruis <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+        st_drop_geometry() %>%
+        select(nom, s25b_polluant_zx_q101)
+# # # # # # 
+      write_json(indicateurs_debce, "../layers/data_s25b_polluant_zx_q100.json",
+                 auto_unbox = TRUE, na = "null")
+#      
+      write_json(indicateurs_ruis, "../layers/data_s25b_polluant_zx_q101.json",
+                 auto_unbox = TRUE, na = "null")
 ```
 ::::::::
