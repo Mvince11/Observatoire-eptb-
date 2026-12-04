@@ -215,7 +215,7 @@ function initNavbar() {
   window.addEventListener("orientationchange", updateLayoutHeights);
 
   /* -----------------------------------------------------------
-     9) Switch Débordement / Ruissellement + couleurs par mode
+     9) Switch Débordement de cours d’eau / Ruissellement + couleurs par mode
   ----------------------------------------------------------- */
   const style = document.createElement("style");
   style.textContent = `
@@ -259,7 +259,7 @@ function initNavbar() {
     /* --- Switch --- */
     .mode-switch { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 10;
                    display: flex; align-items: center; gap: .6rem; }
-    .mode-switch label.lbl { margin: 0; cursor: pointer; font-size: .9rem; color: #fff; opacity: .65; user-select: none; }
+    .mode-switch label.lbl { margin: 0; cursor: pointer; font-size: .9rem; color: #fff; opacity: .65; user-select: none; white-space: nowrap; }
     .mode-switch label.lbl.active { opacity: 1; font-weight: 700; }
 
     .mode-track { position: relative; display: inline-block; width: 54px; height: 28px; margin: 0; cursor: pointer; }
@@ -300,9 +300,9 @@ function initNavbar() {
   const switchEl = document.createElement("div");
   switchEl.className = "mode-switch";
   switchEl.innerHTML = `
-    <label class="lbl" id="lbl-deb" for="mode-toggle">Débordement</label>
+    <label class="lbl" id="lbl-deb" for="mode-toggle">Débordement de cours d’eau</label>
     <label class="mode-track">
-      <input type="checkbox" id="mode-toggle" role="switch" aria-label="Basculer entre débordement et ruissellement">
+      <input type="checkbox" id="mode-toggle" role="switch" aria-label="Basculer entre débordement de cours d’eau et ruissellement">
       <span class="slider"></span>
     </label>
     <label class="lbl" id="lbl-ruis" for="mode-toggle">Ruissellement</label>
@@ -320,7 +320,7 @@ function initNavbar() {
     if (!modes) return;
     const dispo = Object.keys(modes);
     if (dispo.length >= 2) return;
-    const manquant = dispo[0] === "debordement" ? "ruissellement" : "débordement";
+    const manquant = dispo[0] === "debordement" ? "ruissellement" : "débordement de cours d’eau";
     switchEl.classList.add("indispo");
     toggle.disabled = true;
     switchEl.title = "Cet indicateur n'est pas disponible pour le " + manquant;
