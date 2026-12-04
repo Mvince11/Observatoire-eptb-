@@ -79,8 +79,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre de bâtiments d'habitation en zone inondable\
 :::
@@ -101,8 +100,7 @@ La nature des bâtiments est issue de la sémantique présente dans la base des 
 © IGN BD TOPO — Bâtiments (2026)\
 © CEREMA Fichiers fonciers (2025)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false

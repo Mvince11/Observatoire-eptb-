@@ -44,6 +44,8 @@ website:
             text: Résidents exposés
           - href: debordement/batiments_plain_pied.qmd
             text: Bâtiments plain-pied
+          - href: debordement/reperes_crues.qmd
+            text: Repères de crues
           # - href: debordement/personnes_agees.qmd
           #   text: Personnes âgées
           # - href: debordement/menages_pauvres.qmd
@@ -54,10 +56,8 @@ website:
           #   text: PCS à jour
           # - href: debordement/dicrim.qmd
           #   text: DICRIM à jour
-          - href: debordement/reperes_crues.qmd
-            text: Repères de crues
-          - href: debordement/personnes_sensibilisees.qmd
-            text: Nombre de personnes sensibilisées
+          # - href: debordement/personnes_sensibilisees.qmd
+          #   text: Nombre de personnes sensibilisées
 
         - text: "Urbanisation"
           menu:
@@ -65,10 +65,12 @@ website:
             text: Dommages aux logements
           - href: debordement/batiments_habitation.qmd
             text: Bâtiments d'habitation
-          - href: debordement/retour_normale_logements.qmd
-            text: Retour à la normale des logements
-          - href: debordement/zones_a_urbaniser.qmd
-            text: Zones à urbaniser
+          - href: debordement/logements_inondes.qmd
+            text: Nombre de logements  inondés
+          # - href: debordement/retour_normale_logements.qmd
+          #   text: Retour à la normale des logements
+          # - href: debordement/zones_a_urbaniser.qmd
+          #   text: Zones à urbaniser
 
         - text: "Économie"
           menu:
