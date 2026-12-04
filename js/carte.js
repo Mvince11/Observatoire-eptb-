@@ -280,7 +280,8 @@
     let statsIndicateur = calculerStatsIndicateur(CHAMP_INDICATEUR, CLASSES_INDICATEUR);
 
     function texteResumeDefaut() {
-      if (typeof cfgCourante.resume === 'function') return cfgCourante.resume(statsIndicateur);
+      const fnResume = cfgCourante.resume || CFG.resume;
+      if (typeof fnResume === 'function') return fnResume(statsIndicateur);
       const unite = cfgCourante.uniteCourte || CFG.uniteCourte || '';
       if (cfgCourante.categorique) return `<strong>${statsIndicateur.totalCommunes}</strong> communes`;
       return `<strong>${statsIndicateur.total.toLocaleString('fr-FR')}</strong> ${unite} · ` +
@@ -1666,6 +1667,11 @@
 
         map.on('click', INDIC, (e) => {
           if (vueBatimentsProche()) return;
+          // Un point d'enjeu (supermarché, repère de crue…) sous le clic : sa fenêtre prime sur celle de la commune
+          if (CFG.enjeuxPonctuels) {
+            const idsPts = Object.keys(CONFIG_MODES).map(m => 'enjeuxPtsLayer_' + m).filter(id => map.getLayer(id));
+            if (idsPts.length && map.queryRenderedFeatures(e.point, { layers: idsPts }).length) return;
+          }
           const coucheBatAlea = etatAleaBatiments[modeCourant].layerId;
           if (map.getLayer(coucheBatAlea)
               && map.getLayoutProperty(coucheBatAlea, 'visibility') !== 'none'
