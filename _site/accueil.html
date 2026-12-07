@@ -264,11 +264,28 @@ function initNavbar() {
   /* -----------------------------------------------------------
      7) Toggle du sideMenu
   ----------------------------------------------------------- */
+  // Sur les pages carte (présence de .map-container), la carte est poussée vers la droite quand le menu s'ouvre.
+  // Sur les autres pages (accueil, texte…) le menu se superpose comme avant. Écrans étroits : superposition aussi.
+  function pousserCarte(ouvert) {
+    const carte = document.querySelector(".map-container");
+    if (!carte) return;
+    const decalage = ouvert && window.innerWidth >= 900 ? sideMenu.offsetWidth + "px" : "0px";
+    document.documentElement.style.setProperty("--menu-decalage", decalage);
+    // La carte se redimensionne pendant l'animation, puis une dernière fois à la fin
+    const fin = performance.now() + 400;
+    (function suivre() {
+      if (window.map && typeof window.map.resize === "function") window.map.resize();
+      if (performance.now() < fin) requestAnimationFrame(suivre);
+    })();
+  }
+
   menuButton.onclick = () => {
     const isOpen = sideMenu.style.transform === "translateX(0%)";
     sideMenu.style.transform = isOpen ? "translateX(-100%)" : "translateX(0%)";
     menuButton.classList.toggle("rotated", !isOpen);
+    pousserCarte(!isOpen);
   };
+  window.addEventListener("resize", () => pousserCarte(sideMenu.style.transform === "translateX(0%)"));
 
   /* -----------------------------------------------------------
      8) Hauteur de la navbar (responsive)
@@ -289,6 +306,9 @@ function initNavbar() {
   const style = document.createElement("style");
   style.textContent = `
     :root { --mode-main: ${COLORS.debordement.main}; --mode-accent: ${COLORS.debordement.accent}; }
+
+    /* --- Pages carte : la carte est poussée vers la droite quand le menu latéral s'ouvre --- */
+    .map-container { left: var(--menu-decalage, 0px) !important; transition: left .3s ease; }
 
     /* --- Navbar --- */
     nav.navbar { background-color: var(--mode-main) !important; transition: background-color .3s ease; }
