@@ -165,7 +165,9 @@ function initNavbar() {
     border-right: 1px solid #ccc;
     box-shadow: 2px 0 6px rgba(0,0,0,0.2);
     padding-right: 5px;
-    overflow-y: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;          /* défilement vertical uniquement si le menu dépasse la hauteur de l'écran */
+    overscroll-behavior: contain;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
     z-index: 2000;
@@ -331,6 +333,10 @@ function initNavbar() {
     #menuButton svg { fill: var(--mode-main); transition: fill .3s ease; }
 
     /* --- Menu latéral --- */
+    #sideMenu { scrollbar-width: thin; scrollbar-color: var(--mode-main) transparent; }
+    #sideMenu::-webkit-scrollbar { width: 6px; }
+    #sideMenu::-webkit-scrollbar-thumb { background: var(--mode-main); border-radius: 3px; }
+    #sideMenu { padding-bottom: 16px; }
     #sideMenu { border-right: 5px solid var(--mode-main) !important; transition: transform .3s ease, border-color .3s ease; }
     #sideMenu .accordion-button { color: var(--mode-main); font-weight: 600; box-shadow: none; }
     #sideMenu .accordion-button:not(.collapsed) { background-color: var(--mode-main); color: #fff; }
