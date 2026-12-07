@@ -316,9 +316,44 @@ function initNavbar() {
       justify-content: flex-end; padding: 4px 16px 8px;
     }
 
+    .mode-switch .l-court { display: none; }
     @media (max-width: 768px) {
       .mode-switch { gap: .3rem; right: 8px; }
       .mode-switch label.lbl { font-size: .75rem; }
+    }
+
+    /* --- Smartphones : bandeau compact sur deux lignes fines (menu + logo + titre / switch) --- */
+    @media (max-width: 640px) {
+      nav.navbar { padding: 0 !important; min-height: 0 !important; }
+      nav.navbar .navbar-container { display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
+                                     padding: 3px 8px 0 8px !important; }
+      #menuButton { width: 34px !important; height: 34px !important; margin: 0 8px 0 0 !important; flex: 0 0 auto; align-self: center; }
+      #menuButton svg { width: 20px; height: 20px; }
+      /* logo et titre alignés verticalement sur le bouton menu */
+      nav.navbar .navbar-container > .navbar-brand-container { max-width: none !important; margin: 0 !important; }
+      nav.navbar .navbar-brand-container { display: flex !important; flex-direction: row !important; align-items: center !important;
+                                            gap: 6px; flex: 1 1 auto; min-width: 0; margin: 0 !important; padding: 0 !important; }
+      nav.navbar .navbar-brand { display: flex !important; flex-direction: row !important; align-items: center !important;
+                                 margin: 0 !important; padding: 0 !important; min-width: 0; }
+      nav.navbar .navbar-brand-logo { flex: 0 0 auto !important; }   /* le logo ne doit ni rétrécir ni être masqué par le titre */
+      nav.navbar .navbar-title { display: block !important; margin: 0 !important; padding: 0 !important; text-align: left !important;
+                                 font-size: .64rem !important; line-height: 1.15 !important; white-space: normal !important; }
+      nav.navbar img { height: 26px !important; max-height: 26px !important; width: auto !important;
+                       padding: 2px 5px !important; margin: 0 !important; box-sizing: content-box; }
+      /* switch : sous le titre, libellés complets, centré */
+      .mode-switch, .mode-switch.below { position: static !important; transform: none !important; width: 100% !important;
+                                         justify-content: center !important; padding: 2px 8px 4px !important; gap: .45rem; }
+      .mode-switch .l-long { display: inline; }
+      .mode-switch .l-court { display: none; }
+      .mode-switch label.lbl { font-size: .72rem; }
+      .mode-track { width: 42px; height: 22px; }
+      .mode-track .slider::before { width: 14px; height: 14px; }
+      .mode-track input:checked + .slider::before { transform: translateX(20px); }
+    }
+    @media (max-width: 360px) {
+      nav.navbar img { height: 22px !important; max-height: 22px !important; }
+      nav.navbar .navbar-title { font-size: .6rem !important; }
+      .mode-switch label.lbl { font-size: .66rem; }
     }
   `;
   document.head.appendChild(style);
@@ -326,12 +361,12 @@ function initNavbar() {
   const switchEl = document.createElement("div");
   switchEl.className = "mode-switch";
   switchEl.innerHTML = `
-    <label class="lbl" id="lbl-deb" for="mode-toggle">Débordement de cours d’eau</label>
+    <label class="lbl" id="lbl-deb" for="mode-toggle"><span class="l-long">Débordement de cours d’eau</span><span class="l-court">Débord.</span></label>
     <label class="mode-track">
       <input type="checkbox" id="mode-toggle" role="switch" aria-label="Basculer entre débordement de cours d’eau et ruissellement">
       <span class="slider"></span>
     </label>
-    <label class="lbl" id="lbl-ruis" for="mode-toggle">Ruissellement</label>
+    <label class="lbl" id="lbl-ruis" for="mode-toggle"><span class="l-long">Ruissellement</span><span class="l-court">Ruiss.</span></label>
   `;
 
   // Placé en absolu tout à droite de la navbar, indépendamment de sa structure interne
@@ -482,7 +517,7 @@ function initNavbar() {
   function checkSwitchLayout() {
     switchEl.classList.remove("below");               // mesure en position normale (à droite)
     const switchLeft = switchEl.getBoundingClientRect().left;
-    if (brandRight() + 16 > switchLeft) switchEl.classList.add("below");
+    if (window.innerWidth > 640 && brandRight() + 16 > switchLeft) switchEl.classList.add("below");
     updateLayoutHeights();                            // la navbar a pu changer de hauteur
   }
 
