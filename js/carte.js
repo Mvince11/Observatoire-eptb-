@@ -638,6 +638,14 @@
           }
         } catch (e) {}
 
+        // Même point de vue d'un indicateur à l'autre : la dernière vue de la carte est conservée pendant la session
+        if (!vueBatiments) {
+          try {
+            const v = JSON.parse(sessionStorage.getItem('observatoire-vue-carte') || 'null');
+            if (v && Number.isFinite(v.zoom) && Number.isFinite(v.lng) && Number.isFinite(v.lat)) vueBatiments = v;
+          } catch (e) {}
+        }
+
         if (vueBatiments && Number.isFinite(vueBatiments.zoom)) {
           map.jumpTo({
             center: [vueBatiments.lng, vueBatiments.lat],
@@ -645,7 +653,7 @@
             pitch: vueBatiments.pitch || 0,
             bearing: vueBatiments.bearing || 0
           });
-          window.vueBatimentsARestaurer = true;
+          window.vueBatimentsARestaurer = vueBatiments.bat !== false;   // réactive les bâtiments 3D s'ils l'étaient
         } else {
           map.fitBounds(
             CFG.emprise,
@@ -2423,6 +2431,25 @@
       /* ============================================================
            Fin Bouton 2D/3D
        ============================================================ */
+
+      // Mémorisation de la vue (centre, zoom, inclinaison, rotation, 3D) pour les pages suivantes
+      (function memoriserVue() {
+        let minuteur = null;
+        const sauver = () => {
+          try {
+            const ctr = map.getCenter();
+            const bat = layersListDiv.querySelector('#batimentsLayer');
+            sessionStorage.setItem('observatoire-vue-carte', JSON.stringify({
+              lng: ctr.lng, lat: ctr.lat, zoom: map.getZoom(),
+              pitch: map.getPitch(), bearing: map.getBearing(), bat: !!(bat && bat.checked)
+            }));
+          } catch (e) {}
+        };
+        map.on('moveend', () => { clearTimeout(minuteur); minuteur = setTimeout(sauver, 150); });
+        const bat = layersListDiv.querySelector('#batimentsLayer');
+        if (bat) bat.addEventListener('change', () => setTimeout(sauver, 400));
+        window.addEventListener('pagehide', sauver);
+      })();
 
       if (window.vueBatimentsARestaurer) {
         window.conserverZoomBatiments = true;
