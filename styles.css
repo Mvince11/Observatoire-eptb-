@@ -1799,15 +1799,11 @@ div.sidebar-item-container{
 
 @media(max-width:930px){
   #quarto-document-content {
-  padding-top: 170px; 
+  padding-top: calc(var(--navbar-height, 170px) + 10px);
 }
 }
 
-@media(min-width:320px) and (max-width:666px){
-  #quarto-document-content {
-  padding-top: 190px; 
-}
-}
+
 
 @media(max-width:785px){
   .hero .badge-cle{
@@ -1933,6 +1929,12 @@ div.sidebar-item-container{
   text-align: center;     /* centre le texte sous le logo */
   }
 }
+
+
+@media(max-width:620px){
+  .login-wrapper{
+    padding: 50px 20px !important;
+  }
 
 @media(max-width:500px){
   .navbar-logo{
