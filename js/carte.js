@@ -1320,7 +1320,7 @@
         async function synchroniserPoints() {
           majPanneauEnjeux();
           const modeDemande = modeCourant;
-          const afficher = indicateurVisible();
+          const afficher = batimentsVisibles();   // la loupe pilote les éléments impactés
           if (afficher) {
             try { await assurerPointsMode(modeDemande); } catch (e) { console.error(e); }
           }
@@ -1340,7 +1340,7 @@
         async function synchroniserBatimentsAlea() {
           if (PTS) return synchroniserPoints();
           const actifs = batimentsVisibles();
-          const avecIndicateur = actifs && indicateurVisible() && !!CONFIG_MODES[modeCourant].batimentsAleaUrl;
+          const avecIndicateur = actifs && !!CONFIG_MODES[modeCourant].batimentsAleaUrl;
           const cleEtat = !actifs ? 'off' : (avecIndicateur ? `alea:${modeCourant}` : 'general');
           majPanneauEnjeux();
           if (!map.getLayer('batimentsLayer')) return;
@@ -2064,6 +2064,8 @@
               wrapper.style.display = (layer.aleaMode === modeCourant) ? '' : 'none';
             }
             wrapper.append(checkbox, pastille, label);
+            const estBatiments = id === 'batimentsLayer';
+            if (estBatiments) wrapper.style.display = 'none';   // piloté par le bouton loupe
 
             checkbox.addEventListener('change', async () => {
               if (!checkbox.checked && conserverLegendeMasquee !== id) legendesConservees.delete(id);
@@ -2083,9 +2085,10 @@
               checkbox.click();
             });
 
-            casesDuGroupe.push(checkbox);
+            if (!estBatiments) casesDuGroupe.push(checkbox);
             layersListDiv.appendChild(wrapper);
           });
+          if (duGroupe.every(l => l.id === 'batimentsLayer')) titreGroupe.style.display = 'none';
 
           majCaseGroupe();
 
@@ -2469,6 +2472,7 @@
     
     rightTabs.innerHTML = `
       <button class="tool-btn" data-tool="layers" aria-label="Couches cartographiques"><i class="bi bi-layers"></i></button>
+      ${BATI ? '<button class="tool-btn" data-tool="enjeux" aria-label="Afficher les éléments impactés par l\'aléa" aria-pressed="false"><i class="bi bi-search"></i></button>' : ''}
       <button class="tool-btn active" data-tool="indicateur" aria-label="Afficher ou masquer l'indicateur"><i class="bi bi-water"></i></button>
       <button class="tool-btn" data-tool="infoindicateur" aria-label="Informations sur l'indicateur"><i class="bi bi-info-circle"></i></button>
       <button class="tool-btn" data-tool="donneesgraphique" aria-label="Tableau et graphique"><i class="bi bi-bar-chart"></i></button>
@@ -2476,6 +2480,24 @@
     
     map.getContainer().appendChild(rightTabs);
     window.rightTabs = rightTabs;
+
+    // Bouton loupe : affiche / masque les bâtiments (et éléments) impactés par l'aléa
+    (function boutonEnjeux() {
+      const btn = rightTabs.querySelector('[data-tool="enjeux"]');
+      const cb = layersListDiv.querySelector('#batimentsLayer');
+      if (!btn || !cb) return;
+      const maj = () => {
+        btn.classList.toggle('active', cb.checked);
+        btn.setAttribute('aria-pressed', cb.checked ? 'true' : 'false');
+      };
+      cb.addEventListener('change', maj);
+      window.basculerEnjeux = () => {
+        if (cb.disabled) return;
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change'));
+      };
+      maj();
+    })();
     
     
    const rightTabsToggle = document.createElement("div");

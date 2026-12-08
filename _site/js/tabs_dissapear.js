@@ -33,7 +33,6 @@ function initRightTabs() {
     "indicateurLayer",          // couche commune (js/carte.js) : pages migrées
     "indicateurs12aLayer",
     "indicateurs14aLayer",
-    "indicateurs19Layer",
     "indicateurs110bLayer",
     "indicateurs113bLayer",
     "indicateurs114bLayer",
@@ -375,7 +374,7 @@ function initRightTabs() {
 
   // Boutons d'outils hors couche "indicateur" (qui est un simple interrupteur)
   const panelButtons = () =>
-    document.querySelectorAll("#rightTabs .tool-btn:not([data-tool='indicateur'])");
+    document.querySelectorAll("#rightTabs .tool-btn:not([data-tool='indicateur']):not([data-tool='enjeux'])");
 
   // ===================================================
   // CLIC SUR UN BOUTON DE LA BARRE
@@ -388,6 +387,11 @@ function initRightTabs() {
       // -------------------------------------------------
       // COUCHES INDICATEUR (affiche/masque les couches carte)
       // -------------------------------------------------
+      if (tool === "enjeux") {
+        if (typeof window.basculerEnjeux === "function") window.basculerEnjeux();
+        return;
+      }
+
       if (tool === "indicateur") {
 
         console.log("Clic sur indicateur");
@@ -549,6 +553,7 @@ function initHoverLabels() {
   const labels = {
     layers: "Couches",
     indicateur: "Couche Indicateur",
+    enjeux: "Afficher les éléments impactés par l'aléa",
     donneesgraphique: "Data",
     infoindicateur: "Informations relatives à l'indicateur"
   };

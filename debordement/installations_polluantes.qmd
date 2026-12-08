@@ -1911,7 +1911,6 @@ creer_tableau(
 )
 ```
 
-
 ```{r}
 #| echo: false
      library(sf)
