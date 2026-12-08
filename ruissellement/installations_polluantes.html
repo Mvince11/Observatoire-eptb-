@@ -1559,23 +1559,24 @@ if (document.readyState === "loading") {
 window.INDICATEUR = {
   nom: "Nombre d’installations susceptibles de déverser des produits polluants (dont ICPE, STEU, etc.)",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D + bouton loupe (installations impactées)
+  batiments: true,                       // couche Bâtiments 3D disponible dans la liste des couches
   unite: "installations",
   uniteCourte: "install.",
   popupLabel: "Installations polluantes<br>en zone inondable",
   survol: (p, texte) => texte === "1" ? "1 installation polluante" : /^[0-9]/.test(texte) ? `${texte} installations polluantes` : "Aucune installation polluante",
   fiche: { unite: "Nombre d'installations", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Bouton loupe : installations impactées par l'aléa (couches s25b_install_pollu_zi_*, polygones),
-  // au-dessus de l'ensemble des installations recensées (couche install_pollu, en gris)
+  // Bouton loupe : installations impactées par l'aléa (couches s25b_install_pollu_zi_*, polygones en aplats),
+  // au-dessus des autres installations recensées (couche install_pollu, en orange)
   enjeuxPonctuels: {
-    polygones: true,
+    polygones: true,          // aplats de couleur 2D (sans hauteur)
+    sansBatiments: true,      // la loupe n'affiche que les aplats ; les bâtiments 3D s'activent à part (liste des couches)
     titre: "Installation polluante",
     libelleLegende: "Installation en zone inondable",
-    couleur: "#e46ae0",
+    couleur: "#e11d48",
     toutesUrl: "layers/install_pollu.geojson",
-    toutesCouleur: "#94a3b8",
-    toutesLegende: "Installations recensées",
+    toutesCouleur: "#f59e0b",
+    toutesLegende: "Autres installations recensées",
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       return (p.libelle ? ligne('Libellé', esc(p.libelle)) : '') +
@@ -1629,11 +1630,11 @@ window.INDICATEUR = {
 };
 </script>
 <div class="cell" data-padding="0px" data-expandable="false" data-fill="true">
-<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="92" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 91;"><span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="93" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 92;"><span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 

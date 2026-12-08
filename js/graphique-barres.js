@@ -151,8 +151,18 @@
       modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'],
       toImageButtonOptions: { filename: 'graphique', scale: 2 }
     };
+    // Titre : police réduite et retour à la ligne automatique sur petits écrans
+    const largeurConteneur = conteneur.clientWidth || window.innerWidth;
+    const petit = largeurConteneur < 640;
+    function coupe(txt, max) {
+      const mots = String(txt).split(' '); const lignes = []; let cur = '';
+      mots.forEach(m => { if ((cur + ' ' + m).trim().length > max) { lignes.push(cur); cur = m; } else cur = (cur + ' ' + m).trim(); });
+      if (cur) lignes.push(cur); return lignes.join('<br>');
+    }
+    const maxCar = Math.max(18, Math.floor(largeurConteneur / (petit ? 7.5 : 9.5)));
     const titre = {
-      text: `<b>${o.titre}</b><br><span style="font-size:12px;color:#64748b">${o.sousTitre}</span>`,
+      text: `<b>${petit ? coupe(o.titre, maxCar) : o.titre}</b><br><span style="font-size:${petit ? 10 : 12}px;color:#64748b">${o.sousTitre}</span>`,
+      font: { size: petit ? 12.5 : 16 },
       x: 0.01, xanchor: 'left'
     };
 
@@ -236,7 +246,7 @@
         bargap: 0.35,
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        margin: { t: 70, r: 20, b: 20, l: 50 },
+        margin: { t: petit ? 96 : 70, r: 20, b: 20, l: 50 },
         xaxis: {
           type: 'category',
           categoryorder: 'array', categoryarray: visibles.map(l => l.nom),
