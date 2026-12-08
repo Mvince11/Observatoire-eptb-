@@ -1230,21 +1230,49 @@
           return out;
         }
 
+        /* Source vectorielle PMTiles (couches volumineuses) : identifiant promu pour l'état de survol */
+        const estPmtiles = (u) => /\.pmtiles(\.gz)?$/.test(u || '');
+        function ajouterSourceVecteur(srcId, url) {
+          if (map.getSource(srcId)) return;
+          map.addSource(srcId, { type: 'vector', url: `pmtiles://${new URL(R(url), window.location.href).href}`, promoteId: (PTS && PTS.promoteId) || 'id_parcel' });
+        }
+        function brancherSurvol(lyrId, srcId, sourceLayer) {
+          let survole = null;
+          const cible = (id) => sourceLayer ? { source: srcId, sourceLayer, id } : { source: srcId, id };
+          map.on('mouseenter', lyrId, () => { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mousemove', lyrId, (e) => {
+            const f = e.features && e.features[0];
+            if (!f || f.id === undefined || f.id === survole) return;
+            if (survole !== null) map.setFeatureState(cible(survole), { hover: false });
+            survole = f.id; map.setFeatureState(cible(survole), { hover: true });
+          });
+          map.on('mouseleave', lyrId, () => {
+            map.getCanvas().style.cursor = '';
+            if (survole !== null) map.setFeatureState(cible(survole), { hover: false });
+            survole = null;
+          });
+        }
+
         async function assurerPointsMode(mode) {
           const url = CONFIG_MODES[mode] && CONFIG_MODES[mode].batimentsAleaUrl;
           if (!url) return false;
           const srcId = 'enjeuxPts_' + mode, lyrId = 'enjeuxPtsLayer_' + mode;
           if (map.getLayer(lyrId)) return true;
-          if (!etatPoints[mode].gj) {
-            const r = await fetch(R(url));
-            if (!r.ok) throw new Error('Couche des enjeux ponctuels introuvable : ' + url);
-            etatPoints[mode].gj = versWGS84(await r.json());
+          const vect = estPmtiles(url);
+          const sourceLayer = vect ? (PTS.sourceLayers || {})[mode] : undefined;
+          if (vect) ajouterSourceVecteur(srcId, url);
+          else {
+            if (!etatPoints[mode].gj) {
+              const r = await fetch(R(url));
+              if (!r.ok) throw new Error('Couche des enjeux ponctuels introuvable : ' + url);
+              etatPoints[mode].gj = versWGS84(await r.json());
+            }
+            if (!map.getSource(srcId)) map.addSource(srcId, { type: 'geojson', data: etatPoints[mode].gj, generateId: true });
           }
-          if (!map.getSource(srcId)) map.addSource(srcId, { type: 'geojson', data: etatPoints[mode].gj, generateId: true });
           const couleur = PTS.couleur || '#1e3a8a';
           if (PTS.polygones) await assurerToutes();
           map.addLayer(PTS.polygones ? {
-            id: lyrId, type: 'fill', source: srcId, layout: { visibility: 'none' },
+            id: lyrId, type: 'fill', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}), layout: { visibility: 'none' },
             paint: {
               'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
               'fill-opacity': 0.9, 'fill-outline-color': '#ffffff'
@@ -1257,19 +1285,7 @@
               'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': 0.95
             }
           });
-          let survole = null;
-          map.on('mouseenter', lyrId, () => { map.getCanvas().style.cursor = 'pointer'; });
-          map.on('mousemove', lyrId, (e) => {
-            const f = e.features && e.features[0];
-            if (!f || f.id === survole) return;
-            if (survole !== null) map.setFeatureState({ source: srcId, id: survole }, { hover: false });
-            survole = f.id; map.setFeatureState({ source: srcId, id: survole }, { hover: true });
-          });
-          map.on('mouseleave', lyrId, () => {
-            map.getCanvas().style.cursor = '';
-            if (survole !== null) map.setFeatureState({ source: srcId, id: survole }, { hover: false });
-            survole = null;
-          });
+          brancherSurvol(lyrId, srcId, sourceLayer);
           brancherPopupPoint(lyrId, couleur, 'En zone inondable', PTS.titre || 'Enjeu');
           return true;
         }
@@ -1302,21 +1318,25 @@
           if (map.getLayer('enjeuxToutesLayer')) return Promise.resolve();
           if (etatToutes.promesse) return etatToutes.promesse;
           etatToutes.promesse = (async () => {
-            const r = await fetch(R(PTS.toutesUrl));
-            if (!r.ok) throw new Error('Couche introuvable : ' + PTS.toutesUrl);
-            etatToutes.gj = versWGS84(await r.json());
+            const vect = estPmtiles(PTS.toutesUrl);
+            if (vect) ajouterSourceVecteur('enjeuxToutes', PTS.toutesUrl);
+            else {
+              const r = await fetch(R(PTS.toutesUrl));
+              if (!r.ok) throw new Error('Couche introuvable : ' + PTS.toutesUrl);
+              etatToutes.gj = versWGS84(await r.json());
+              if (map.getLayer('enjeuxToutesLayer')) return;
+              map.addSource('enjeuxToutes', { type: 'geojson', data: etatToutes.gj, generateId: true });
+            }
             if (map.getLayer('enjeuxToutesLayer')) return;
-            map.addSource('enjeuxToutes', { type: 'geojson', data: etatToutes.gj, generateId: true });
             map.addLayer({
-              id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', layout: { visibility: 'none' },
+              id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', ...(vect ? { 'source-layer': PTS.toutesSourceLayer } : {}), layout: { visibility: 'none' },
               paint: {
-                'fill-color': PTS.toutesCouleur || '#94a3b8',
+                'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', PTS.toutesCouleur || '#94a3b8'],
                 'fill-opacity': 0.85, 'fill-outline-color': '#ffffff'
               }
             });
-            map.on('mouseenter', 'enjeuxToutesLayer', () => { map.getCanvas().style.cursor = 'pointer'; });
-            map.on('mouseleave', 'enjeuxToutesLayer', () => { map.getCanvas().style.cursor = ''; });
-            brancherPopupPoint('enjeuxToutesLayer', PTS.toutesCouleur || '#94a3b8', 'Installation recensée', PTS.titre || 'Élément');
+            brancherSurvol('enjeuxToutesLayer', 'enjeuxToutes', vect ? PTS.toutesSourceLayer : undefined);
+            brancherPopupPoint('enjeuxToutesLayer', PTS.toutesCouleur || '#94a3b8', PTS.toutesSousTitre || 'Élément recensé', PTS.titre || 'Élément');
           })();
           return etatToutes.promesse;
         }
@@ -1412,7 +1432,7 @@
             // Les installations impactées sont retirées de la couche générale (pas de superposition)
             const gjm = etatPoints[modeCourant].gj;
             let nbAutres = etatToutes.gj ? etatToutes.gj.features.length : 0;
-            if (gjm && map.getLayer('enjeuxToutesLayer')) {
+            if (gjm && etatToutes.gj && map.getLayer('enjeuxToutesLayer')) {
               const cle = (p) => (p.libelle || '') + '|' + (p.type || '');
               const cles = new Set(gjm.features.map(f => cle(f.properties || {})));
               map.setFilter('enjeuxToutesLayer', ['!', ['in', ['concat', ['coalesce', ['get', 'libelle'], ''], '|', ['coalesce', ['get', 'type'], '']], ['literal', [...cles]]]]);
