@@ -120,8 +120,7 @@ html.page-carte .legend-stack {
   bottom: 36px;
   left: 12px;
   gap: 8px;
-  max-height: calc(100% - 96px);
-  overflow-y: auto;
+  overflow: visible;      /* pas d'ascenseur : les légendes se replient avec leur bouton */
   pointer-events: auto;
 }
 html.page-carte .map-legend {
@@ -328,7 +327,6 @@ html.page-carte .map-legend .legend-swatch {
 @media (max-width: 1200px), (max-height: 860px) {
   html.page-carte .legend-stack {
     gap: 6px;
-    max-height: calc(100% - 72px);
   }
   html.page-carte .map-legend {
     width: min(200px, calc(100vw - 78px));
@@ -361,7 +359,6 @@ html.page-carte .map-legend .legend-swatch {
   html.page-carte .legend-stack {
     left: 8px;
     bottom: 28px;
-    max-height: calc(100% - 56px);
   }
   html.page-carte .map-legend {
     width: min(168px, calc(100vw - 56px));
