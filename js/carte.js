@@ -889,10 +889,15 @@
         if (CFG.enjeuxPonctuels) {
           legend.querySelector('.legend-rows').insertAdjacentHTML('afterend', `
             <div class="legend-ponctuel" style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:4px 6px;font-size:13px">
-              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.couleur || '#1e3a8a'};border-radius:50%"></span>
+              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.couleur || '#1e3a8a'};border-radius:${CFG.enjeuxPonctuels.polygones ? '3px' : '50%'}"></span>
               <span class="legend-row-label">${CFG.enjeuxPonctuels.libelleLegende || CFG.enjeuxPonctuels.titre}</span>
               <span class="legend-row-count legend-ponctuel-nb"></span>
-            </div>`);
+            </div>` + (CFG.enjeuxPonctuels.toutesUrl ? `
+            <div class="legend-ponctuel legend-toutes" style="display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13px">
+              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.toutesCouleur || '#94a3b8'};border-radius:3px"></span>
+              <span class="legend-row-label">${CFG.enjeuxPonctuels.toutesLegende || 'Autres éléments recensés'}</span>
+              <span class="legend-row-count legend-toutes-nb"></span>
+            </div>` : ''));
         }
         titreSwatch = legend.querySelector('.legend-live-swatch');
         titreLiveText = legend.querySelector('.legend-live-text');
@@ -1195,6 +1200,31 @@
         const etatPoints = { debordement: { gj: null }, ruissellement: { gj: null } };
         let popupPoint = null;
 
+        /* ---------- Reprojection : certaines couches sont livrées en Lambert-93 (EPSG:2154) ---------- */
+        function versWGS84(gj) {
+          const crs = gj && gj.crs && gj.crs.properties && gj.crs.properties.name || '';
+          if (!/2154/.test(crs)) return gj;
+          const a = 6378137, e = 0.0818191910428158, rad = Math.PI / 180;
+          const m = (f) => Math.cos(f) / Math.sqrt(1 - e * e * Math.sin(f) ** 2);
+          const t = (f) => Math.tan(Math.PI / 4 - f / 2) / Math.pow((1 - e * Math.sin(f)) / (1 + e * Math.sin(f)), e / 2);
+          const f0 = 46.5 * rad, f1 = 44 * rad, f2 = 49 * rad, l0 = 3 * rad;
+          const n = Math.log(m(f1) / m(f2)) / Math.log(t(f1) / t(f2));
+          const F = m(f1) / (n * Math.pow(t(f1), n));
+          const r0 = a * F * Math.pow(t(f0), n);
+          const conv = ([x, y]) => {
+            const dx = x - 700000, dy = r0 - (y - 6600000);
+            const R = Math.sqrt(dx * dx + dy * dy), g = Math.atan2(dx, dy);
+            const tt = Math.pow(R / (a * F), 1 / n);
+            let f = Math.PI / 2 - 2 * Math.atan(tt);
+            for (let i = 0; i < 6; i++) f = Math.PI / 2 - 2 * Math.atan(tt * Math.pow((1 - e * Math.sin(f)) / (1 + e * Math.sin(f)), e / 2));
+            return [(g / n + l0) / rad, f / rad];
+          };
+          const rec = (c) => typeof c[0] === 'number' ? conv(c) : c.map(rec);
+          const out = Object.assign({}, gj, { features: gj.features.map(ft => Object.assign({}, ft, { geometry: ft.geometry && Object.assign({}, ft.geometry, { coordinates: rec(ft.geometry.coordinates) }) })) });
+          delete out.crs;
+          return out;
+        }
+
         async function assurerPointsMode(mode) {
           const url = CONFIG_MODES[mode] && CONFIG_MODES[mode].batimentsAleaUrl;
           if (!url) return false;
@@ -1203,11 +1233,18 @@
           if (!etatPoints[mode].gj) {
             const r = await fetch(R(url));
             if (!r.ok) throw new Error('Couche des enjeux ponctuels introuvable : ' + url);
-            etatPoints[mode].gj = await r.json();
+            etatPoints[mode].gj = versWGS84(await r.json());
           }
           if (!map.getSource(srcId)) map.addSource(srcId, { type: 'geojson', data: etatPoints[mode].gj, generateId: true });
           const couleur = PTS.couleur || '#1e3a8a';
-          map.addLayer({
+          if (PTS.polygones) await assurerToutes();
+          map.addLayer(PTS.polygones ? {
+            id: lyrId, type: 'fill-extrusion', source: srcId, layout: { visibility: 'none' },
+            paint: {
+              'fill-extrusion-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
+              'fill-extrusion-height': 22, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95
+            }
+          } : {
             id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
             paint: {
               'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8, 16, 12],
@@ -1228,6 +1265,11 @@
             if (survole !== null) map.setFeatureState({ source: srcId, id: survole }, { hover: false });
             survole = null;
           });
+          brancherPopupPoint(lyrId, couleur, 'En zone inondable', PTS.titre || 'Enjeu');
+          return true;
+        }
+
+        function brancherPopupPoint(lyrId, couleur, sousTitre, titre) {
           map.on('click', lyrId, (e) => {
             const p = e.features[0].properties;
             const ligne = (lib, val) => `<div class="popup-bat-row"><span>${lib}</span><strong>${val}</strong></div>`;
@@ -1238,15 +1280,40 @@
               <div class="popup-compact-head">
                 <span class="legend-swatch" style="background:${couleur};width:14px;height:14px;border-radius:50%"></span>
                 <div>
-                  <h3 class="popup-compact-title">${PTS.titre || 'Enjeu'}</h3>
-                  <div class="popup-compact-sub">En zone inondable</div>
+                  <h3 class="popup-compact-title">${titre}</h3>
+                  <div class="popup-compact-sub">${sousTitre}</div>
                 </div>
               </div>
               <div class="popup-compact-body popup-bat-list">${typeof PTS.popup === 'function' ? PTS.popup(p, ligne) : ''}</div>`;
             popupPoint = new maplibregl.Popup({ closeButton: true, offset: 12 }).setLngLat(e.lngLat).setDOMContent(el).addTo(map);
             popupPoint.on('close', () => { popupPoint = null; });
           });
-          return true;
+        }
+
+        /* Couche générale des éléments recensés (ex. toutes les installations), en gris sous les éléments impactés */
+        const etatToutes = { gj: null, promesse: null };
+        function assurerToutes() {
+          if (!PTS.toutesUrl) return Promise.resolve();
+          if (map.getLayer('enjeuxToutesLayer')) return Promise.resolve();
+          if (etatToutes.promesse) return etatToutes.promesse;
+          etatToutes.promesse = (async () => {
+            const r = await fetch(R(PTS.toutesUrl));
+            if (!r.ok) throw new Error('Couche introuvable : ' + PTS.toutesUrl);
+            etatToutes.gj = versWGS84(await r.json());
+            if (map.getLayer('enjeuxToutesLayer')) return;
+            map.addSource('enjeuxToutes', { type: 'geojson', data: etatToutes.gj, generateId: true });
+            map.addLayer({
+              id: 'enjeuxToutesLayer', type: 'fill-extrusion', source: 'enjeuxToutes', layout: { visibility: 'none' },
+              paint: {
+                'fill-extrusion-color': PTS.toutesCouleur || '#94a3b8',
+                'fill-extrusion-height': 9, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9
+              }
+            });
+            map.on('mouseenter', 'enjeuxToutesLayer', () => { map.getCanvas().style.cursor = 'pointer'; });
+            map.on('mouseleave', 'enjeuxToutesLayer', () => { map.getCanvas().style.cursor = ''; });
+            brancherPopupPoint('enjeuxToutesLayer', PTS.toutesCouleur || '#94a3b8', 'Installation recensée', PTS.titre || 'Élément');
+          })();
+          return etatToutes.promesse;
         }
 
         /* ---------- Bâtiments impactés par les points ----------
@@ -1299,7 +1366,7 @@
         function majBatimentsImpactes(afficher) {
           if (!BATI || !map.getLayer('batimentsLayer')) return;
           const actif = batimentsVisibles() && afficher;
-          if (actif) reperer();
+          if (actif && !PTS.polygones) reperer();   // polygones : bâtiments tous grisés, seuls les éléments impactés sont colorés
           const ids = [...idsImpactes[modeCourant]];
           const signature = actif ? modeCourant + ':' + ids.length : 'off';
           if (signature === signatureCouleurBat) return;
@@ -1320,7 +1387,7 @@
         async function synchroniserPoints() {
           majPanneauEnjeux();
           const modeDemande = modeCourant;
-          const afficher = indicateurVisible();
+          const afficher = batimentsVisibles();   // la loupe pilote les éléments impactés
           if (afficher) {
             try { await assurerPointsMode(modeDemande); } catch (e) { console.error(e); }
           }
@@ -1331,6 +1398,24 @@
             const vis = afficher && m === modeCourant ? 'visible' : 'none';
             if (map.getLayoutProperty(id, 'visibility') !== vis) map.setLayoutProperty(id, 'visibility', vis);
           });
+          if (PTS.toutesUrl) {
+            if (afficher) { try { await assurerToutes(); } catch (e) { console.error(e); } }
+            if (map.getLayer('enjeuxToutesLayer')) {
+              const vt = afficher ? 'visible' : 'none';
+              if (map.getLayoutProperty('enjeuxToutesLayer', 'visibility') !== vt) map.setLayoutProperty('enjeuxToutesLayer', 'visibility', vt);
+            }
+            // Les installations impactées sont retirées de la couche générale (pas de superposition)
+            const gjm = etatPoints[modeCourant].gj;
+            let nbAutres = etatToutes.gj ? etatToutes.gj.features.length : 0;
+            if (gjm && map.getLayer('enjeuxToutesLayer')) {
+              const cle = (p) => (p.libelle || '') + '|' + (p.type || '');
+              const cles = new Set(gjm.features.map(f => cle(f.properties || {})));
+              map.setFilter('enjeuxToutesLayer', ['!', ['in', ['concat', ['coalesce', ['get', 'libelle'], ''], '|', ['coalesce', ['get', 'type'], '']], ['literal', [...cles]]]]);
+              nbAutres = etatToutes.gj.features.filter(f => !cles.has(cle(f.properties || {}))).length;
+            }
+            const nbt = legend.querySelector('.legend-toutes-nb');
+            if (nbt && etatToutes.gj) nbt.textContent = nbAutres;
+          }
           majBatimentsImpactes(afficher);
           const nb = legend.querySelector('.legend-ponctuel-nb');
           const gj = etatPoints[modeCourant].gj;
@@ -1340,7 +1425,7 @@
         async function synchroniserBatimentsAlea() {
           if (PTS) return synchroniserPoints();
           const actifs = batimentsVisibles();
-          const avecIndicateur = actifs && indicateurVisible() && !!CONFIG_MODES[modeCourant].batimentsAleaUrl;
+          const avecIndicateur = actifs && !!CONFIG_MODES[modeCourant].batimentsAleaUrl;
           const cleEtat = !actifs ? 'off' : (avecIndicateur ? `alea:${modeCourant}` : 'general');
           majPanneauEnjeux();
           if (!map.getLayer('batimentsLayer')) return;
@@ -1677,7 +1762,7 @@
           if (vueBatimentsProche()) return;
           // Un point d'enjeu (supermarché, repère de crue…) sous le clic : sa fenêtre prime sur celle de la commune
           if (CFG.enjeuxPonctuels) {
-            const idsPts = Object.keys(CONFIG_MODES).map(m => 'enjeuxPtsLayer_' + m).filter(id => map.getLayer(id));
+            const idsPts = [...Object.keys(CONFIG_MODES).map(m => 'enjeuxPtsLayer_' + m), 'enjeuxToutesLayer'].filter(id => map.getLayer(id));
             if (idsPts.length && map.queryRenderedFeatures(e.point, { layers: idsPts }).length) return;
           }
           const coucheBatAlea = etatAleaBatiments[modeCourant].layerId;
@@ -2064,6 +2149,8 @@
               wrapper.style.display = (layer.aleaMode === modeCourant) ? '' : 'none';
             }
             wrapper.append(checkbox, pastille, label);
+            const estBatiments = id === 'batimentsLayer';
+            if (estBatiments) wrapper.style.display = 'none';   // piloté par le bouton loupe
 
             checkbox.addEventListener('change', async () => {
               if (!checkbox.checked && conserverLegendeMasquee !== id) legendesConservees.delete(id);
@@ -2083,9 +2170,10 @@
               checkbox.click();
             });
 
-            casesDuGroupe.push(checkbox);
+            if (!estBatiments) casesDuGroupe.push(checkbox);
             layersListDiv.appendChild(wrapper);
           });
+          if (duGroupe.every(l => l.id === 'batimentsLayer')) titreGroupe.style.display = 'none';
 
           majCaseGroupe();
 
@@ -2469,6 +2557,7 @@
     
     rightTabs.innerHTML = `
       <button class="tool-btn" data-tool="layers" aria-label="Couches cartographiques"><i class="bi bi-layers"></i></button>
+      ${BATI ? '<button class="tool-btn" data-tool="enjeux" aria-label="Afficher les éléments impactés par l\'aléa" aria-pressed="false"><i class="bi bi-search"></i></button>' : ''}
       <button class="tool-btn active" data-tool="indicateur" aria-label="Afficher ou masquer l'indicateur"><i class="bi bi-water"></i></button>
       <button class="tool-btn" data-tool="infoindicateur" aria-label="Informations sur l'indicateur"><i class="bi bi-info-circle"></i></button>
       <button class="tool-btn" data-tool="donneesgraphique" aria-label="Tableau et graphique"><i class="bi bi-bar-chart"></i></button>
@@ -2476,6 +2565,24 @@
     
     map.getContainer().appendChild(rightTabs);
     window.rightTabs = rightTabs;
+
+    // Bouton loupe : affiche / masque les bâtiments (et éléments) impactés par l'aléa
+    (function boutonEnjeux() {
+      const btn = rightTabs.querySelector('[data-tool="enjeux"]');
+      const cb = layersListDiv.querySelector('#batimentsLayer');
+      if (!btn || !cb) return;
+      const maj = () => {
+        btn.classList.toggle('active', cb.checked);
+        btn.setAttribute('aria-pressed', cb.checked ? 'true' : 'false');
+      };
+      cb.addEventListener('change', maj);
+      window.basculerEnjeux = () => {
+        if (cb.disabled) return;
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change'));
+      };
+      maj();
+    })();
     
     
    const rightTabsToggle = document.createElement("div");
