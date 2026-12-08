@@ -1,0 +1,175 @@
+---
+title: "Dommages aux cultures en fonction de paramètres hydrauliques"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre d’Dommages aux cultures en fonction de paramètres hydrauliques)",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // couche Bâtiments 3D disponible dans la liste des couches
+  unite: "installations",
+  uniteCourte: "install.",
+  popupLabel: "Installations polluantes<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 installation polluante" : /^[0-9]/.test(texte) ? `${texte} installations polluantes` : "Aucune installation polluante",
+  fiche: { unite: "Nombre d'installations", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Bouton loupe : installations impactées par l'aléa (couches s25b_install_pollu_zi_*, polygones en aplats),
+  // au-dessus des autres installations recensées (couche install_pollu, en orange)
+  enjeuxPonctuels: {
+    polygones: true,          // aplats de couleur 2D (sans hauteur)
+    sansBatiments: true,      // la loupe n'affiche que les aplats ; les bâtiments 3D s'activent à part (liste des couches)
+    titre: "Installation polluante",
+    libelleLegende: "Installation en zone inondable",
+    couleur: "#e11d48",
+    toutesUrl: "layers/install_pollu.geojson",
+    toutesCouleur: "#f59e0b",
+    toutesLegende: "Autres installations recensées",
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return (p.libelle ? ligne('Libellé', esc(p.libelle)) : '') +
+             (p.type ? ligne('Type', esc(p.type)) : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s25b_polluant_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s25b_install_pollu_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s25b_polluant_zx_q100", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s25b.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s25b_polluant_zx_q100.json",
+        options: {
+          titre: "Nombre d’Dommages aux cultures en fonction de paramètres hydrauliques",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s25b_polluant_zx_q100",
+          unite: "installations", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s25b_polluant_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s25b_install_pollu_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s25b_polluant_zx_q101", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s25b.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s25b_polluant_zx_q101.json",
+        options: {
+          titre: "Nombre d’Dommages aux cultures en fonction de paramètres hydrauliques",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s25b_polluant_zx_q101",
+          unite: "installations", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre d’Dommages aux cultures en fonction de paramètres hydrauliques )\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L’inondation d’installations polluantes est potentiellement la source de pollution. Il s’agit d’identifier les principaux établissements polluants susceptibles d’être concernés. Seule une étude de danger poussée peut permettre d’aller plus loin.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+A partir de la base de données des installations classées (ICPE), on n’a conservé que les éléments dont le code NAF est de type :\
+- 06 : "Extraction d'hydrocarbures"\
+- 20 : "Industrie chimique"\
+- 21 : "Industrie pharmaceutique"\
+- 36 : "Captage, traitement et distribution d'eau"\
+- 37 : "Collecte et traitement des eaux usées"\
+- 38 : "Collecte, traitement et élimination des déchets ; récupération".\
+Le décompte des installations est agrégé à la commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Aucun\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©GEORISQUE - ICPE (2026)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre d’Dommages aux cultures en fonction de paramètres hydrauliques )"
+
+creer_tableau(champ = "s25b_polluant_zx_q100", libelle = lib_ind,
+              fichier = "debordement_s25b.html", unite = "nombre", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s25b_polluant_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s25b.html", unite = "nombre", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+```
+
+
+```{r}
+#| echo: false
+#     library(sf)
+#     library(dplyr)
+#     library(jsonlite)
+#     library(stringi)
+# #  
+# # 
+# #  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s26a_dom_culture_zq_q100)
+# #     
+#      indicateurs_ruis <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s26a_dom_culture_zq_q101)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s26a_dom_culture_zq_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# #     
+#      write_json(indicateurs_ruis, "../layers/data_s26a_dom_culture_zq_q101.json",
+#                 auto_unbox = TRUE, na = "null")
+```
