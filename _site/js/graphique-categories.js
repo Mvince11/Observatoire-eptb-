@@ -21,7 +21,7 @@
     s.id = 'gc-style';
     s.textContent = `
       .gc { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:#334155; padding:4px 6px 10px; }
-      .gc-titre { font-size:18px; font-weight:700; color:#0f172a; margin:0; }
+      .gc-titre { font-size:clamp(13px,4.2vw,18px); font-weight:700; color:#0f172a; margin:0; }
       .gc-sous { font-size:13px; color:#64748b; margin:2px 0 14px; }
       .gc-bande { display:flex; height:14px; border-radius:999px; overflow:hidden; background:#e2e8f0; margin-bottom:16px; }
       .gc-seg { height:100%; min-width:6px; cursor:pointer; transition:opacity .15s; }

@@ -1104,9 +1104,14 @@
           return map.getLayoutProperty(INDIC, 'visibility') !== 'none';
         }
 
-        function batimentsVisibles() {
-          return !!map.getLayer('batimentsLayer')
-            && map.getLayoutProperty('batimentsLayer', 'visibility') !== 'none';
+        // Deux commandes distinctes :
+        //  - la case « Bâtiments » de la liste des couches : bâtiments colorés par usage + légende, sans aléa ;
+        //  - la loupe : éléments impactés par l'aléa (bâtiments grisés/colorés, aléa, points), état `loupeActive`.
+        // Mode « sansBatiments » : la loupe n'affiche que les aplats d'éléments impactés (pas de 3D).
+        const SANS_BAT = !!(CFG.enjeuxPonctuels && CFG.enjeuxPonctuels.sansBatiments);
+        let loupeActive = false;
+        function batimentsVisibles() {      // vrai quand la loupe est active
+          return loupeActive;
         }
 
         function chargerAleaMode(mode) {
@@ -1239,10 +1244,10 @@
           const couleur = PTS.couleur || '#1e3a8a';
           if (PTS.polygones) await assurerToutes();
           map.addLayer(PTS.polygones ? {
-            id: lyrId, type: 'fill-extrusion', source: srcId, layout: { visibility: 'none' },
+            id: lyrId, type: 'fill', source: srcId, layout: { visibility: 'none' },
             paint: {
-              'fill-extrusion-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
-              'fill-extrusion-height': 22, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95
+              'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
+              'fill-opacity': 0.9, 'fill-outline-color': '#ffffff'
             }
           } : {
             id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
@@ -1303,10 +1308,10 @@
             if (map.getLayer('enjeuxToutesLayer')) return;
             map.addSource('enjeuxToutes', { type: 'geojson', data: etatToutes.gj, generateId: true });
             map.addLayer({
-              id: 'enjeuxToutesLayer', type: 'fill-extrusion', source: 'enjeuxToutes', layout: { visibility: 'none' },
+              id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', layout: { visibility: 'none' },
               paint: {
-                'fill-extrusion-color': PTS.toutesCouleur || '#94a3b8',
-                'fill-extrusion-height': 9, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9
+                'fill-color': PTS.toutesCouleur || '#94a3b8',
+                'fill-opacity': 0.85, 'fill-outline-color': '#ffffff'
               }
             });
             map.on('mouseenter', 'enjeuxToutesLayer', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -1364,7 +1369,7 @@
         }
 
         function majBatimentsImpactes(afficher) {
-          if (!BATI || !map.getLayer('batimentsLayer')) return;
+          if (SANS_BAT || !BATI || !map.getLayer('batimentsLayer')) return;
           const actif = batimentsVisibles() && afficher;
           if (actif && !PTS.polygones) reperer();   // polygones : bâtiments tous grisés, seuls les éléments impactés sont colorés
           const ids = [...idsImpactes[modeCourant]];
@@ -1489,7 +1494,7 @@
             if (def && def.aleaMode && def.aleaMode !== modeCourant) return false;
             return legendesConservees.has(id);
           };
-          const visible = { batiments: batimentsVisibles() };
+          const visible = { batiments: !!map.getLayer('batimentsLayer') && map.getLayoutProperty('batimentsLayer', 'visibility') !== 'none' };
           ids.forEach(id => { visible[id] = montrer(id); });
           batimentLegend.style.display = Object.values(visible).some(Boolean) ? 'block' : 'none';
           Object.keys(visible).forEach(id => {
@@ -2050,7 +2055,8 @@
           const def = layersData.find(l => l.id === id);
           if (!def) return;
 
-          if (visible && !map.getLayer(id)) {
+          const effectif = id === 'batimentsLayer' ? (visible || (loupeActive && !SANS_BAT)) : visible;
+          if (effectif && !map.getLayer(id)) {
             if (def.lazyGeojson && !def.data) {
               if (!cacheGeojson.has(def.lazyGeojson)) {
                 const r = await fetch(def.lazyGeojson);
@@ -2065,21 +2071,13 @@
           }
 
           if (map.getLayer(id)) {
-            map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+            map.setLayoutProperty(id, 'visibility', effectif ? 'visible' : 'none');
           }
           if (map.getLayer(id + '-base')) {
-            map.setLayoutProperty(id + '-base', 'visibility', visible ? 'visible' : 'none');
+            map.setLayoutProperty(id + '-base', 'visibility', effectif ? 'visible' : 'none');
           }
 
-          if (id === 'batimentsLayer' && visible) {
-            const alea = layersListDiv.querySelector('#' + cfgCourante.aleaHydroLayerId);
-            if (alea && !alea.checked) {
-              alea.checked = true;
-              alea.dispatchEvent(new Event('change'));
-            }
-          }
-
-          if (id === 'batimentsLayer' && visible && map.getZoom() < 14.5 && !window.conserverZoomBatiments) {
+          if (id === 'batimentsLayer' && effectif && map.getZoom() < 14.5 && !window.conserverZoomBatiments) {
             map.easeTo({ zoom: Math.max(map.getZoom(), 15), pitch: 58, bearing: -20, duration: 750 });
             is3D = true;
             modeBtn.classList.add('is-3d');
@@ -2149,8 +2147,7 @@
               wrapper.style.display = (layer.aleaMode === modeCourant) ? '' : 'none';
             }
             wrapper.append(checkbox, pastille, label);
-            const estBatiments = id === 'batimentsLayer';
-            if (estBatiments) wrapper.style.display = 'none';   // piloté par le bouton loupe
+            const estBatiments = false;   // la couche Bâtiments reste visible dans la liste (la loupe la pilote aussi)
 
             checkbox.addEventListener('change', async () => {
               if (!checkbox.checked && conserverLegendeMasquee !== id) legendesConservees.delete(id);
@@ -2173,7 +2170,6 @@
             if (!estBatiments) casesDuGroupe.push(checkbox);
             layersListDiv.appendChild(wrapper);
           });
-          if (duGroupe.every(l => l.id === 'batimentsLayer')) titreGroupe.style.display = 'none';
 
           majCaseGroupe();
 
@@ -2541,11 +2537,7 @@
 
       if (window.vueBatimentsARestaurer) {
         window.conserverZoomBatiments = true;
-        const bat = layersListDiv.querySelector('#batimentsLayer');
-        if (bat && !bat.checked) {
-          bat.checked = true;
-          bat.dispatchEvent(new Event('change'));
-        }
+        if (!loupeActive && typeof window.basculerEnjeux === 'function') window.basculerEnjeux();
         window.vueBatimentsARestaurer = false;
         setTimeout(() => { window.conserverZoomBatiments = false; }, 200);
       }
@@ -2566,22 +2558,21 @@
     map.getContainer().appendChild(rightTabs);
     window.rightTabs = rightTabs;
 
-    // Bouton loupe : affiche / masque les bâtiments (et éléments) impactés par l'aléa
+    // Bouton loupe : affiche / masque les éléments impactés par l'aléa (bâtiments, aléa, points)
     (function boutonEnjeux() {
       const btn = rightTabs.querySelector('[data-tool="enjeux"]');
-      const cb = layersListDiv.querySelector('#batimentsLayer');
-      if (!btn || !cb) return;
-      const maj = () => {
-        btn.classList.toggle('active', cb.checked);
-        btn.setAttribute('aria-pressed', cb.checked ? 'true' : 'false');
+      if (!btn) return;
+      window.basculerEnjeux = async () => {
+        loupeActive = !loupeActive;
+        btn.classList.toggle('active', loupeActive);
+        btn.setAttribute('aria-pressed', loupeActive ? 'true' : 'false');
+        if (loupeActive) {
+          const alea = layersListDiv.querySelector('#' + cfgCourante.aleaHydroLayerId);
+          if (alea && !alea.checked) { alea.checked = true; alea.dispatchEvent(new Event('change')); }
+        }
+        const cb = layersListDiv.querySelector('#batimentsLayer');
+        await toggleLayerVisibility('batimentsLayer', !!(cb && cb.checked));
       };
-      cb.addEventListener('change', maj);
-      window.basculerEnjeux = () => {
-        if (cb.disabled) return;
-        cb.checked = !cb.checked;
-        cb.dispatchEvent(new Event('change'));
-      };
-      maj();
     })();
     
     

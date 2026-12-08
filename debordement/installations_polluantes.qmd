@@ -14,23 +14,24 @@ format:
 window.INDICATEUR = {
   nom: "Nombre d’installations susceptibles de déverser des produits polluants (dont ICPE, STEU, etc.)",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D + bouton loupe (installations impactées)
+  batiments: true,                       // couche Bâtiments 3D disponible dans la liste des couches
   unite: "installations",
   uniteCourte: "install.",
   popupLabel: "Installations polluantes<br>en zone inondable",
   survol: (p, texte) => texte === "1" ? "1 installation polluante" : /^[0-9]/.test(texte) ? `${texte} installations polluantes` : "Aucune installation polluante",
   fiche: { unite: "Nombre d'installations", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Bouton loupe : installations impactées par l'aléa (couches s25b_install_pollu_zi_*, polygones),
-  // au-dessus de l'ensemble des installations recensées (couche install_pollu, en gris)
+  // Bouton loupe : installations impactées par l'aléa (couches s25b_install_pollu_zi_*, polygones en aplats),
+  // au-dessus des autres installations recensées (couche install_pollu, en orange)
   enjeuxPonctuels: {
-    polygones: true,
+    polygones: true,          // aplats de couleur 2D (sans hauteur)
+    sansBatiments: true,      // la loupe n'affiche que les aplats ; les bâtiments 3D s'activent à part (liste des couches)
     titre: "Installation polluante",
     libelleLegende: "Installation en zone inondable",
-    couleur: "#e46ae0",
+    couleur: "#e11d48",
     toutesUrl: "layers/install_pollu.geojson",
-    toutesCouleur: "#94a3b8",
-    toutesLegende: "Installations recensées",
+    toutesCouleur: "#f59e0b",
+    toutesLegende: "Autres installations recensées",
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       return (p.libelle ? ligne('Libellé', esc(p.libelle)) : '') +

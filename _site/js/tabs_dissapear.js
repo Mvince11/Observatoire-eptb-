@@ -252,6 +252,11 @@ function initRightTabs() {
           background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;
           font-weight: 600; font-size: 13px; white-space: nowrap;
         }
+        @media (max-width: 640px) {
+          .gb-slider { width: auto; max-width: none; gap: 8px; margin: 6px 12px 6px 12px; align-self: stretch; font-size: 12px; }
+          .gb-range { width: auto; flex: 1 1 60px; min-width: 60px; }
+          .gb-badge { padding: 3px 9px; font-size: 12px; }
+        }
         .gb-legend { flex: 0 0 auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
       </style></head><body><div id="g"></div></body></html>`;
       dataContent.appendChild(iframe);
