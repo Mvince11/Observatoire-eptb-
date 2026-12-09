@@ -21,7 +21,7 @@ window.INDICATEUR = {
   survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} € de dommages` : "Aucun dommage",
   resume: (s) => `<strong>${(s.total / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</strong> M€ de dommages · ` +
                  `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
-  fiche: { unite: "Montant des dommages (€)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  fiche: { unite: "Montant des dommages (€)", zones: { debordement: "Zone inondable de débordement" } },
 
   // Bouton loupe : parcelles agricoles impactées par l'aléa (aplats violets), au-dessus de
   // l'ensemble des parcelles agricoles du territoire (aplats verts, PMTiles)
@@ -29,15 +29,44 @@ window.INDICATEUR = {
     polygones: true,                     // aplats de couleur 2D (sans hauteur)
     sansBatiments: true,                 // la loupe n'affiche pas les bâtiments 3D (case de la liste des couches)
     titre: "Parcelle agricole",
-    libelleLegende: "Parcelle en zone inondable",
+    libelleLegende: "Parcelle en zone inondable (contour violet)",
     couleur: "#6d28d9",
     toutesUrl: "layers/parcelles_agri_vienne_clain.pmtiles",
     toutesSourceLayer: "data.parcelles_agri_com_papi",
     toutesCouleur: "#a7c957",
     toutesLegende: "Parcelles agricoles",
     toutesSousTitre: "Parcelle agricole",
-    sourceLayers: { ruissellement: "data.parcelles_agri_zi_ruissel" },   // couches PMTiles (le débordement est en GeoJSON)
     promoteId: "id_parcel",
+    couleurPar: {                        // palette QGIS du RPG (code_group) pour les parcelles
+      champ: "code_group",
+      titre: "Groupe de culture (RPG)",
+      palette: { "1": "#ffff90", "2": "#00ff00", "3": "#f0ff70", "4": "#daeb00", "5": "#ffecb0", "6": "#ffff00", "7": "#ffc000", "8": "#f0b400", "9": "#c09000", "10": "#604800", "11": "#f0f0f0", "12": "#b0b0b0", "13": "#d0d0d0", "14": "#90b5ff", "15": "#ffa080", "16": "#9fc75d", "17": "#b5e66b", "18": "#c0ff60", "19": "#e0ffb0", "20": "#ff0000", "21": "#e000e0", "22": "#008000", "23": "#a2a200", "24": "#008080", "25": "#ffa0d0", "26": "#0000ff", "27": "#00b058", "28": "#800080" },
+      legende: [
+        ["#ffff90", "Blé tendre"],
+        ["#00ff00", "Maïs grain et ensilage"],
+        ["#f0ff70", "Orge"],
+        ["#daeb00", "Autres céréales"],
+        ["#ffecb0", "Colza"],
+        ["#ffff00", "Tournesol"],
+        ["#ffc000", "Autres oléagineux"],
+        ["#f0b400", "Protéagineux"],
+        ["#c09000", "Plantes à fibres"],
+        ["#f0f0f0", "Gel (surfaces gelées sans production)"],
+        ["#ffa080", "Légumineuses à grains"],
+        ["#9fc75d", "Fourrage"],
+        ["#b5e66b", "Estives et landes"],
+        ["#c0ff60", "Prairies permanentes"],
+        ["#e0ffb0", "Prairies temporaires"],
+        ["#ff0000", "Vergers"],
+        ["#e000e0", "Vignes"],
+        ["#008000", "Fruits à coques"],
+        ["#a2a200", "Oliviers"],
+        ["#008080", "Autres cultures industrielles"],
+        ["#ffa0d0", "Légumes ou fleurs"],
+        ["#800080", "Divers"]
+      ]
+    },
+    contourImpacte: "#6d28d9",           // contour violet : parcelles en zone inondable
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       return (p.libelle_culture ? ligne('Culture', esc(p.libelle_culture)) : '') +
@@ -46,7 +75,7 @@ window.INDICATEUR = {
     }
   },
 
-  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  // Seul l'aléa débordement existe (pas d'impact financier en ruissellement) : le switch est grisé
   modes: {
     debordement: {
       champ: "s26a_dom_culture_zq_q100",
@@ -64,26 +93,6 @@ window.INDICATEUR = {
           titre: "Dommages aux cultures en fonction de paramètres hydrauliques",
           sousTitre: "Dommages aux cultures en euros, par commune (crue centennale)",
           champValeur: "s26a_dom_culture_zq_q100",
-          unite: "€", pas: 10000, minInitial: 0
-        }
-      }
-    },
-    ruissellement: {
-      champ: "s26a_dom_culture_zq_q101",
-      indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s26a_parcelles_agri_zi_ruissel.pmtiles",
-      classes: CarteOutils.classesSeuils("s26a_dom_culture_zq_q101", {
-        seuils: [2500, 10000, 25000, 50000],
-        labels: ["1 à 2 499 €", "2 500 à 9 999 €", "10 000 à 24 999 €", "25 000 à 49 999 €", "50 000 € et plus"]
-      }),
-      tableauUrl: "tableaux/ruissellement_s26a.html",
-      graphique: {
-        type: "barres",
-        url: "layers/data_s26a_dom_culture_zq_q101.json",
-        options: {
-          titre: "Dommages aux cultures en fonction de paramètres hydrauliques",
-          sousTitre: "Dommages aux cultures en euros, par commune (ruissellement)",
-          champValeur: "s26a_dom_culture_zq_q101",
           unite: "€", pas: 10000, minInitial: 0
         }
       }
@@ -144,9 +153,5 @@ lib_ind <- "Dommages aux cultures (€)"
 creer_tableau(champ = "s26a_dom_culture_zq_q100", libelle = lib_ind,
               fichier = "debordement_s26a.html", unite = "euros", na_libelle = "Aucun",
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
-              dossier = file.path(racine, "tableaux"))
-creer_tableau(champ = "s26a_dom_culture_zq_q101", libelle = lib_ind,
-              fichier = "ruissellement_s26a.html", unite = "euros", na_libelle = "Aucun",
-              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 ```

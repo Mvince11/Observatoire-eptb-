@@ -886,18 +886,45 @@
         `;
         legendStack.appendChild(legend);
 
+        // Légende distincte pour les éléments impactés par l'aléa (affichée avec la loupe)
+        let enjeuxLegend = null;
         if (CFG.enjeuxPonctuels) {
-          legend.querySelector('.legend-rows').insertAdjacentHTML('afterend', `
-            <div class="legend-ponctuel" style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:4px 6px;font-size:13px">
-              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.couleur || '#1e3a8a'};border-radius:${CFG.enjeuxPonctuels.polygones ? '3px' : '50%'}"></span>
-              <span class="legend-row-label">${CFG.enjeuxPonctuels.libelleLegende || CFG.enjeuxPonctuels.titre}</span>
-              <span class="legend-row-count legend-ponctuel-nb"></span>
-            </div>` + (CFG.enjeuxPonctuels.toutesUrl ? `
-            <div class="legend-ponctuel legend-toutes" style="display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13px">
-              <span class="legend-swatch" style="background:${CFG.enjeuxPonctuels.toutesCouleur || '#94a3b8'};border-radius:3px"></span>
-              <span class="legend-row-label">${CFG.enjeuxPonctuels.toutesLegende || 'Autres éléments recensés'}</span>
-              <span class="legend-row-count legend-toutes-nb"></span>
-            </div>` : ''));
+          const E = CFG.enjeuxPonctuels;
+          const rond = E.polygones ? '3px' : '50%';
+          const ligne = (cls, couleur, libelle, nb) => `
+            <div class="legend-ponctuel ${cls}" style="display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13px">
+              <span class="legend-swatch" style="background:${couleur};border-radius:${rond}"></span>
+              <span class="legend-row-label">${libelle}</span>
+              <span class="legend-row-count ${cls}-nb"></span>
+            </div>`;
+          enjeuxLegend = document.createElement('div');
+          enjeuxLegend.id = 'enjeux-legend';
+          enjeuxLegend.className = 'map-legend';
+          enjeuxLegend.style.display = 'none';
+          enjeuxLegend.innerHTML = `
+            <div class="legend-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span class="legend-layer-title">Éléments impactés par l’aléa</span>
+              <button type="button" class="legend-toggle-btn" title="Replier ou déplier" aria-label="Replier la légende des éléments impactés"><i class="bi bi-chevron-down"></i></button>
+            </div>
+            <div class="legend-CollapseBody">
+              ${ligne('legend-ponctuel-ligne', E.couleurPar ? 'transparent' : (E.couleur || '#1e3a8a'), E.libelleLegende || E.titre, '')}
+              ${E.toutesUrl && !E.couleurPar ? ligne('legend-toutes', E.toutesCouleur || '#94a3b8', E.toutesLegende || 'Autres éléments recensés', '') : ''}
+              ${E.couleurPar ? `
+              <div class="legend-hint" style="margin:6px 0 2px;font-size:12px;font-weight:600">${E.couleurPar.titre || 'Catégories'}</div>
+              <div class="legend-categories" style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:11.5px">
+                ${E.couleurPar.legende.map(([c, l]) => `<div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="legend-swatch" style="background:${c};width:11px;height:11px;flex:0 0 auto;border:1px solid rgba(0,0,0,.25)"></span><span style="line-height:1.2">${l}</span></div>`).join('')}
+              </div>` : ''}
+            </div>`;
+          legendStack.appendChild(enjeuxLegend);
+          if (E.couleurPar) {   // pastille « contour » pour les éléments impactés
+            const sw = enjeuxLegend.querySelector('.legend-ponctuel-ligne .legend-swatch');
+            if (sw) { sw.style.background = 'transparent'; sw.style.border = `2px solid ${E.contourImpacte || E.couleur || '#6d28d9'}`; }
+          }
+          const btnE = enjeuxLegend.querySelector('.legend-toggle-btn');
+          btnE.addEventListener('click', () => {
+            const repli = enjeuxLegend.classList.toggle('is-collapsed');
+            btnE.innerHTML = repli ? '<i class="bi bi-chevron-up"></i>' : '<i class="bi bi-chevron-down"></i>';
+          });
         }
         titreSwatch = legend.querySelector('.legend-live-swatch');
         titreLiveText = legend.querySelector('.legend-live-text');
@@ -1230,6 +1257,14 @@
           return out;
         }
 
+        /* Couleur des éléments : unie, ou par catégorie (ex. groupe de culture du RPG) via `couleurPar` */
+        function couleurElements(defaut) {
+          const C = PTS && PTS.couleurPar;
+          if (!C) return defaut;
+          const paires = Object.entries(C.palette).flat();
+          return ['match', ['to-string', ['get', C.champ]], ...paires, defaut];
+        }
+
         /* Source vectorielle PMTiles (couches volumineuses) : identifiant promu pour l'état de survol */
         const estPmtiles = (u) => /\.pmtiles(\.gz)?$/.test(u || '');
         function ajouterSourceVecteur(srcId, url) {
@@ -1274,8 +1309,8 @@
           map.addLayer(PTS.polygones ? {
             id: lyrId, type: 'fill', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}), layout: { visibility: 'none' },
             paint: {
-              'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
-              'fill-opacity': 0.9, 'fill-outline-color': '#ffffff'
+              'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(couleur)],
+              'fill-opacity': PTS.couleurPar ? 0.95 : 0.9, 'fill-outline-color': '#ffffff'
             }
           } : {
             id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
@@ -1285,6 +1320,12 @@
               'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': 0.95
             }
           });
+          if (PTS.polygones && PTS.contourImpacte) {      // contour distinctif des éléments impactés
+            map.addLayer({
+              id: lyrId + '_ligne', type: 'line', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
+              layout: { visibility: 'none' }, paint: { 'line-color': PTS.contourImpacte, 'line-width': 1.8 }
+            });
+          }
           brancherSurvol(lyrId, srcId, sourceLayer);
           brancherPopupPoint(lyrId, couleur, 'En zone inondable', PTS.titre || 'Enjeu');
           return true;
@@ -1331,8 +1372,8 @@
             map.addLayer({
               id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', ...(vect ? { 'source-layer': PTS.toutesSourceLayer } : {}), layout: { visibility: 'none' },
               paint: {
-                'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', PTS.toutesCouleur || '#94a3b8'],
-                'fill-opacity': 0.85, 'fill-outline-color': '#ffffff'
+                'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(PTS.toutesCouleur || '#94a3b8')],
+                'fill-opacity': PTS.couleurPar ? 0.6 : 0.85, 'fill-outline-color': '#ffffff'
               }
             });
             brancherSurvol('enjeuxToutesLayer', 'enjeuxToutes', vect ? PTS.toutesSourceLayer : undefined);
@@ -1421,7 +1462,9 @@
             const id = 'enjeuxPtsLayer_' + m;
             if (!map.getLayer(id)) return;
             const vis = afficher && m === modeCourant ? 'visible' : 'none';
-            if (map.getLayoutProperty(id, 'visibility') !== vis) map.setLayoutProperty(id, 'visibility', vis);
+            [id, id + '_ligne'].forEach(i => {
+              if (map.getLayer(i) && map.getLayoutProperty(i, 'visibility') !== vis) map.setLayoutProperty(i, 'visibility', vis);
+            });
           });
           if (PTS.toutesUrl) {
             if (afficher) { try { await assurerToutes(); } catch (e) { console.error(e); } }
@@ -1438,11 +1481,12 @@
               map.setFilter('enjeuxToutesLayer', ['!', ['in', ['concat', ['coalesce', ['get', 'libelle'], ''], '|', ['coalesce', ['get', 'type'], '']], ['literal', [...cles]]]]);
               nbAutres = etatToutes.gj.features.filter(f => !cles.has(cle(f.properties || {}))).length;
             }
-            const nbt = legend.querySelector('.legend-toutes-nb');
+            const nbt = enjeuxLegend && enjeuxLegend.querySelector('.legend-toutes-nb');
             if (nbt && etatToutes.gj) nbt.textContent = nbAutres;
           }
           majBatimentsImpactes(afficher);
-          const nb = legend.querySelector('.legend-ponctuel-nb');
+          const nb = enjeuxLegend && enjeuxLegend.querySelector('.legend-ponctuel-ligne-nb');
+          if (enjeuxLegend) enjeuxLegend.style.display = afficher ? 'block' : 'none';
           const gj = etatPoints[modeCourant].gj;
           if (nb && gj) nb.textContent = gj.features.length;
         }
@@ -2592,6 +2636,20 @@
         }
         const cb = layersListDiv.querySelector('#batimentsLayer');
         await toggleLayerVisibility('batimentsLayer', !!(cb && cb.checked));
+        // Zoom rapproché pour voir les éléments impactés (comme pour les bâtiments)
+        // + vue 3D inclinée de la carte (les éléments eux-mêmes restent à plat)
+        if (loupeActive && SANS_BAT && !window.conserverZoomBatiments) {
+          const cible = { duration: 750 };
+          if (map.getZoom() < 14.5) cible.zoom = 15;
+          if (!is3D) {
+            cible.pitch = 58; cible.bearing = -20;
+            is3D = true;
+            modeBtn.classList.add('is-3d');
+            const lbl3d = document.getElementById('mode3d-label');
+            if (lbl3d) lbl3d.textContent = '2D';
+          }
+          map.easeTo(cible);
+        }
       };
     })();
     
