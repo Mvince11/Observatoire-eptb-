@@ -158,8 +158,8 @@ website:
             
         - text: "Agriculture"
           menu:
-          - href: ruissellement/dommages_cultures.qmd
-            text: Dommages aux cultures
+          - href: ruissellement/batiments_agricoles.qmd
+            text: Bâtiments agricoles
 
         - text: "Facteurs de ruissellement"
           menu:

@@ -886,6 +886,16 @@
         `;
         legendStack.appendChild(legend);
 
+        // Fondu en bas de la pile de légendes quand elle déborde (défilement sans barre visible)
+        const majFonduLegendes = () => {
+          const reste = legendStack.scrollHeight - legendStack.clientHeight - legendStack.scrollTop;
+          legendStack.classList.toggle('a-suite', reste > 4);
+        };
+        legendStack.addEventListener('scroll', majFonduLegendes, { passive: true });
+        if (window.ResizeObserver) new ResizeObserver(majFonduLegendes).observe(legendStack);
+        window.addEventListener('resize', majFonduLegendes);
+        map.on('idle', majFonduLegendes);
+
         // Légende distincte pour les éléments impactés par l'aléa (affichée avec la loupe)
         let enjeuxLegend = null;
         if (CFG.enjeuxPonctuels) {
@@ -1310,7 +1320,7 @@
             id: lyrId, type: 'fill', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}), layout: { visibility: 'none' },
             paint: {
               'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(couleur)],
-              'fill-opacity': PTS.couleurPar ? 0.95 : 0.9, 'fill-outline-color': '#ffffff'
+              'fill-opacity': PTS.opacite != null ? PTS.opacite : (PTS.couleurPar ? 0.95 : 0.9), 'fill-outline-color': '#ffffff'
             }
           } : {
             id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
@@ -1373,7 +1383,7 @@
               id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', ...(vect ? { 'source-layer': PTS.toutesSourceLayer } : {}), layout: { visibility: 'none' },
               paint: {
                 'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(PTS.toutesCouleur || '#94a3b8')],
-                'fill-opacity': PTS.couleurPar ? 0.6 : 0.85, 'fill-outline-color': '#ffffff'
+                'fill-opacity': PTS.opaciteToutes != null ? PTS.opaciteToutes : (PTS.couleurPar ? 0.6 : 0.85), 'fill-outline-color': '#ffffff'
               }
             });
             brancherSurvol('enjeuxToutesLayer', 'enjeuxToutes', vect ? PTS.toutesSourceLayer : undefined);
