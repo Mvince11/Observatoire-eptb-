@@ -1,0 +1,126 @@
+---
+title: "Nombre d’emplois exposés à l’inondation"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre d’emplois exposés à l’inondation",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : les bâtiments d'activité en zone inondable sont colorés
+  unite: "emplois",
+  uniteCourte: "emplois",
+  popupLabel: "Emplois exposés<br>à l’inondation",
+  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
+  fiche: { unite: "Nombre d'emplois", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s36a_employes_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s36a_bat_act_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s36a_employes_zx_q100", {
+        seuils: [10, 50, 200, 1000],
+        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s36a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s36a_employes_zx_q100.json",
+        options: {
+          titre: "Nombre d’emplois exposés à l’inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s36a_employes_zx_q100",
+          unite: "emplois", pas: 10, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s36a_employes_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s36a_bat_act_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s36a_employes_zx_q101", {
+        seuils: [10, 50, 200, 1000],
+        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s36a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s36a_employes_zx_q101.json",
+        options: {
+          titre: "Nombre d’emplois exposés à l’inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s36a_employes_zx_q101",
+          unite: "emplois", pas: 100, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre d’emplois exposés à l’inondation\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L'évaluation du nombre d'employés impactés par l'inondation permet de rendre compte des dommages sur l'économie d'un territoire causés par une inondation.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+L'indicateur consiste à compter les employés dans les bâtiments d'activité qui sont dans la zone d'inondation. Le résultat est agrégé à la commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+L'évaluation du nombre d'employé est contenue dans la base GeoSIREN, à travers 2 valeurs, seuil haut et seuil bas. Pour cet indicateur, la valeur moyenne est retenue (pop_employes_bas+pop_employes_haut)/2\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©INSEE GeoSIREN (2025)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre d’emplois exposés à l’inondation"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s36a_employes_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s36a.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```

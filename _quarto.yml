@@ -150,6 +150,8 @@ website:
           menu:
           - href: ruissellement/enjeux_associes.qmd
             text: Nombre d'enjeux associés à des zones de concentration
+          - href: ruissellement/employes.qmd
+            text: Emplois exposés
 
         - text: "Infrastructures"
           menu:
