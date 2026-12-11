@@ -1896,6 +1896,7 @@ L'évaluation du nombre d'employé est contenue dans la base GeoSIREN, à traver
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©INSEE GeoSIREN (2025)
 :::
 
 <!-- /* ============================================================ -->
