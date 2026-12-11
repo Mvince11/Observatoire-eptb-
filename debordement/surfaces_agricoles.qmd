@@ -1,0 +1,140 @@
+---
+title: "Part de la surface agricole inondable comparé à la surface agricole de la commune"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux qui contiennent un établissement agricole sont colorés
+  unite: "bâtiments",
+  uniteCourte: "bât.",
+  popupLabel: "Bâtiments agricoles<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 bâtiment agricole" : /^[0-9]/.test(texte) ? `${texte} bâtiments agricoles` : "Aucun bâtiment agricole",
+  fiche: { unite: "Nombre de bâtiments agricoles", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Établissements agricoles (GeoSIREN, points) en zone inondable : couches s26d_bati_agri_zi_*
+  enjeuxPonctuels: {
+    titre: "Établissement agricole",
+    libelleLegende: "Établissement agricole en zone inondable",
+    couleur: "#15803d",
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return (p.libelle_activite ? ligne('Activité', esc(p.libelle_activite)) : '') +
+             (p.activiteprincipaleetablissement ? ligne('Code NAF', esc(p.activiteprincipaleetablissement)) : '') +
+             (p.siret ? ligne('SIRET', esc(p.siret)) : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s31f_part_surf_agri_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s26d_bati_agri_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s31f_part_surf_agri_zx_q100", {
+        seuils: [2, 3, 5, 8],
+        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s31f.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31f_part_surf_agri_zx_q100.json",
+        options: {
+          titre: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s31f_part_surf_agri_zx_q100",
+          unite: "bâtiments", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s31f_part_surf_agri_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s31f_part_surf_agri_zx_q101.geojson",
+      classes: CarteOutils.classesSeuils("s31f_part_surf_agri_zx_q101", {
+        seuils: [2, 3, 5, 8],
+        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s31f.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31f_part_surf_agri_zx_q101.json",
+        options: {
+          titre: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s31f_part_surf_agri_zx_q101",
+          unite: "bâtiments", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Part de la surface agricole inondable comparé à la surface agricole de la commune\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L’identification des surfaces agricoles exposées est un premier indicateur de la vulnérabilité de l’agriculture sur le territoire. Il ne permet pas d’évaluer le montant des pertes à attendre, objet d’un autre indicateur (voir objectif 2), mais donne un aperçu de l’impact global pour la vie économique de la commune.
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+Les surfaces agricoles impactées en cas de crue sont calculées à partir des surfaces des parcelles agricoles issues de la base de données de déclaration PAC (RPG ou Registre Parcellaire Graphique) intersectant la zone inondable.\
+Le résultat de l’indicateur est le rapport entre les surfaces des parcelles impactées sur les surfaces totales des cultures par commune dans le périmètre d’étude.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Toutes les parcelles agricoles ne sont pas présentes dans le RPG (déclaration PAC). De fait, cet indicateur minore légèrement les valeurs.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN RPG (2024)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Part de la surface agricole inondable comparé à la surface agricole de la commune"
+
+creer_tableau(champ = "s31f_part_surf_agri_zx_q100", libelle = lib_ind,
+              fichier = "debordement_s31f.html", unite = "nombre", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
+              dossier = file.path(racine, "tableaux"))
+creer_tableau(champ = "s31f_part_surf_agri_zx_q101", libelle = lib_ind,
+              fichier = "ruissellement_s31f.html", unite = "nombre", na_libelle = "Aucun",
+              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
+              dossier = file.path(racine, "tableaux"))
+```
+

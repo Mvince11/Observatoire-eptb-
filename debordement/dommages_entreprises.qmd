@@ -1890,21 +1890,17 @@ Selon les caractéristiques de l’inondation, il est possible, d’évaluer le 
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-Il est utilisé pour le calul de cet indicateur le tableau du guide AMC sur les dommages aux entreprises (pour l’aléa fluvial), qui dépendent du type d’activité de l’entreprise (code NACE), de la durée et de la hauteur de submersion. On considère que la durée de submersion est supérieure à 48 h dans tous les cas.
-Les points GeoSIREN ont été affectés aux bâtiments de la BDTOPO, soit directement si le point se trouve dans le bâtiment, soit au bâtiment dans la parcelle la plus proche. La base des adresses ainsi que les fichiers fonciers ont été mobilisés pour lier les points GeoSIREN aux bâtiments de la BDTOPO.
-La couche des bâtiments (type ACTIVITE) est ensuite croisée avec la zone inondable contenant l’information de hauteur d’eau.\
+Il est utilisé pour le calul de cet indicateur le tableau du guide AMC sur les dommages aux entreprises (pour l’aléa fluvial), qui dépendent du type d’activité de l’entreprise (code NACE), de la durée et de la hauteur de submersion. On considère que la durée de submersion est supérieure à 48 h dans tous les cas. Les points GeoSIREN ont été affectés aux bâtiments de la BDTOPO, soit directement si le point se trouve dans le bâtiment, soit au bâtiment dans la parcelle la plus proche. La base des adresses ainsi que les fichiers fonciers ont été mobilisés pour lier les points GeoSIREN aux bâtiments de la BDTOPO. La couche des bâtiments (type ACTIVITE) est ensuite croisée avec la zone inondable contenant l’information de hauteur d’eau.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
-Les points de la base GeoSIREN ont différents niveaux de précision, qui vont du numéro du bâtiment, à la rue et au centre de la commune. Seuls les points liés à un bâtiment ont été pris en compte. La fiabilité du rapprochement GeoSIREN/bâtiment est très relative.
-Le calcul du coût des dommages aux entreprises dépend de la surface du bâtiment, de la hauteur d'eau, de la durée de submersion et du type d'activité. La perte d'activité n'est pas considérée dans l'estimation du coût.
-Le calcul a été réalisé de manière à utiliser les niveaux d’aléas (faible, moyen, fort et très fort) pour estimer la hauteur d’eau. L’indicateur est donc majoré pour les hauteurs jusqu’à fort et minoré pour très fort. En effet, quand le niveau est faible par exemple, la hauteur prise en compte est 50 cm pour toute la zone, alors que c’est la valeur maximale pour cet aléa. À l’inverse pour l’aléa très fort, on fixe la valeur à 2m, alors que cela peut largement dépasser cette hauteur.\
+Les points de la base GeoSIREN ont différents niveaux de précision, qui vont du numéro du bâtiment, à la rue et au centre de la commune. Seuls les points liés à un bâtiment ont été pris en compte. La fiabilité du rapprochement GeoSIREN/bâtiment est très relative. Le calcul du coût des dommages aux entreprises dépend de la surface du bâtiment, de la hauteur d'eau, de la durée de submersion et du type d'activité. La perte d'activité n'est pas considérée dans l'estimation du coût. Le calcul a été réalisé de manière à utiliser les niveaux d’aléas (faible, moyen, fort et très fort) pour estimer la hauteur d’eau. L’indicateur est donc majoré pour les hauteurs jusqu’à fort et minoré pour très fort. En effet, quand le niveau est faible par exemple, la hauteur prise en compte est 50 cm pour toute la zone, alors que c’est la valeur maximale pour cet aléa. À l’inverse pour l’aléa très fort, on fixe la valeur à 2m, alors que cela peut largement dépasser cette hauteur.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
-©INSEE GeoSIREN (2026)  
-©INRAE - Courbes de dommage AMC (2023)  
-©IGN BD TOPO - Bâtiments (2026)  
+©INSEE GeoSIREN (2026)\
+©INRAE - Courbes de dommage AMC (2023)\
+©IGN BD TOPO - Bâtiments (2026)\
 ©CEREMA Fichiers fonciers (2025)
 :::
 
@@ -1991,4 +1987,3 @@ creer_tableau(
 #                 auto_unbox = TRUE, na = "null")
 ```
 ::::::::
-
