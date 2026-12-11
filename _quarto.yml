@@ -111,7 +111,7 @@ website:
             text: Dommages aux cultures
           - href: debordement/batiments_agricoles.qmd
             text: Bâtiments agricoles
-          - href: debordement/surface_agricole.qmd
+          - href: debordement/surfaces_agricoles.qmd
             text: Surface agricole inondable
 
         - text: "Environnement"
@@ -164,6 +164,8 @@ website:
           menu:
           - href: ruissellement/batiments_agricoles.qmd
             text: Bâtiments agricoles
+          - href: ruissellement/surfaces_agricoles.qmd
+            text: Surface agricole inondable
 
         - text: "Facteurs de ruissellement"
           menu:
