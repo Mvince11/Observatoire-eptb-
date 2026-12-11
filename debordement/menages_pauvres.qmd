@@ -78,8 +78,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre de ménages pauvres (définition INSEE) par commune dont l'habitation est impactée par l'inondation (débordement ou ruissellement)\
 :::
@@ -99,8 +98,7 @@ Cet indicateur comporte beaucoup de biais, le principal étant le ratio de l’i
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
 ©INSEE - Base des population (filosofi) (2019)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false

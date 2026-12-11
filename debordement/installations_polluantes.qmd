@@ -99,8 +99,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre d’installations susceptibles de déverser des produits polluants (dont ICPE, STEU, etc.)\
 :::
@@ -127,8 +126,7 @@ Aucun\
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
 ©GEORISQUE - ICPE (2026)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false

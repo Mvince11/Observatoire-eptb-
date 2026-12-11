@@ -81,8 +81,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre de logements inondés\
 :::
@@ -105,7 +104,7 @@ Cet indicateur est proche de celui qui dénombre le nombre de bâtiments d'habit
 ©IGN BD TOPO - Bâtiments (2025)\
 ©CEREMA Fichiers fonciers (2025)
 :::
-::::
+::::::::
 
 ```{r}
 #| include: false
