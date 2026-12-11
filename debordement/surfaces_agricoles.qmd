@@ -14,23 +14,66 @@ format:
 window.INDICATEUR = {
   nom: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux qui contiennent un établissement agricole sont colorés
-  unite: "bâtiments",
-  uniteCourte: "bât.",
-  popupLabel: "Bâtiments agricoles<br>en zone inondable",
-  survol: (p, texte) => texte === "1" ? "1 bâtiment agricole" : /^[0-9]/.test(texte) ? `${texte} bâtiments agricoles` : "Aucun bâtiment agricole",
-  fiche: { unite: "Nombre de bâtiments agricoles", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  batiments: true,                       // couche Bâtiments 3D disponible dans la liste des couches
+  unite: "%",
+  uniteCourte: "%",
+  popupLabel: "Surface agricole inondable<br>(part de la commune)",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} % de la surface agricole` : "Aucune surface agricole inondable",
+  resume: (s) => `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Part de la surface agricole (%)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Établissements agricoles (GeoSIREN, points) en zone inondable : couches s26d_bati_agri_zi_*
+  // Bouton loupe : parcelles agricoles impactées par l'aléa (aplats violets), au-dessus de
+  // l'ensemble des parcelles agricoles du territoire (aplats verts, PMTiles)
   enjeuxPonctuels: {
-    titre: "Établissement agricole",
-    libelleLegende: "Établissement agricole en zone inondable",
-    couleur: "#15803d",
+    polygones: true,                     // aplats de couleur 2D (sans hauteur)
+    sansBatiments: true,                 // la loupe n'affiche pas les bâtiments 3D (case de la liste des couches)
+    titre: "Parcelle agricole",
+    libelleLegende: "Parcelle en zone inondable (contour violet)",
+    couleur: "#6d28d9",
+    toutesUrl: "layers/parcelles_agri_vienne_clain.pmtiles",
+    toutesSourceLayer: "data.parcelles_agri_com_papi",
+    toutesCouleur: "#a7c957",
+    toutesLegende: "Parcelles agricoles",
+    toutesSousTitre: "Parcelle agricole",
+    sourceLayers: { ruissellement: "data.parcelles_agri_zi_ruissel" },   // couches PMTiles (le débordement est en GeoJSON)
+    promoteId: "id_parcel",
+    couleurPar: {                        // palette QGIS du RPG (code_group) pour les parcelles
+      champ: "code_group",
+      titre: "Groupe de culture (RPG)",
+      palette: { "1": "#ffff90", "2": "#00ff00", "3": "#f0ff70", "4": "#daeb00", "5": "#ffecb0", "6": "#ffff00", "7": "#ffc000", "8": "#f0b400", "9": "#c09000", "10": "#604800", "11": "#f0f0f0", "12": "#b0b0b0", "13": "#d0d0d0", "14": "#90b5ff", "15": "#ffa080", "16": "#9fc75d", "17": "#b5e66b", "18": "#c0ff60", "19": "#e0ffb0", "20": "#ff0000", "21": "#e000e0", "22": "#008000", "23": "#a2a200", "24": "#008080", "25": "#ffa0d0", "26": "#0000ff", "27": "#00b058", "28": "#800080" },
+      legende: [
+        ["#ffff90", "Blé tendre"],
+        ["#00ff00", "Maïs grain et ensilage"],
+        ["#f0ff70", "Orge"],
+        ["#daeb00", "Autres céréales"],
+        ["#ffecb0", "Colza"],
+        ["#ffff00", "Tournesol"],
+        ["#ffc000", "Autres oléagineux"],
+        ["#f0b400", "Protéagineux"],
+        ["#c09000", "Plantes à fibres"],
+        ["#f0f0f0", "Gel (surfaces gelées sans production)"],
+        ["#ffa080", "Légumineuses à grains"],
+        ["#9fc75d", "Fourrage"],
+        ["#b5e66b", "Estives et landes"],
+        ["#c0ff60", "Prairies permanentes"],
+        ["#e0ffb0", "Prairies temporaires"],
+        ["#ff0000", "Vergers"],
+        ["#e000e0", "Vignes"],
+        ["#008000", "Fruits à coques"],
+        ["#a2a200", "Oliviers"],
+        ["#008080", "Autres cultures industrielles"],
+        ["#ffa0d0", "Légumes ou fleurs"],
+        ["#800080", "Divers"]
+      ]
+    },
+    opacite: 0.55,                       // parcelles en zone inondable (plus la valeur est basse, plus c'est transparent)
+    opaciteToutes: 0.3,                  // ensemble des parcelles agricoles
+    contourImpacte: "#6d28d9",           // contour violet : parcelles en zone inondable
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return (p.libelle_activite ? ligne('Activité', esc(p.libelle_activite)) : '') +
-             (p.activiteprincipaleetablissement ? ligne('Code NAF', esc(p.activiteprincipaleetablissement)) : '') +
-             (p.siret ? ligne('SIRET', esc(p.siret)) : '');
+      return (p.libelle_culture ? ligne('Culture', esc(p.libelle_culture)) : '') +
+             (p.libelle_groupe ? ligne('Groupe', esc(p.libelle_groupe)) : '') +
+             (p.surf_parc != null && p.surf_parc !== '' ? ligne('Surface', Number(p.surf_parc).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ha') : '');
     }
   },
 
@@ -39,40 +82,40 @@ window.INDICATEUR = {
     debordement: {
       champ: "s31f_part_surf_agri_zx_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
-      batimentsAleaUrl: "layers/s26d_bati_agri_zi_debce.geojson",
+      batimentsAleaUrl: "layers/s31f_parcelles_agri_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s31f_part_surf_agri_zx_q100", {
-        seuils: [2, 3, 5, 8],
-        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+        seuils: [1, 3, 6, 10],
+        labels: ["Moins de 1 %", "1 à moins de 3 %", "3 à moins de 6 %", "6 à moins de 10 %", "10 % et plus"]
       }),
       tableauUrl: "tableaux/debordement_s31f.html",
       graphique: {
         type: "barres",
         url: "layers/data_s31f_part_surf_agri_zx_q100.json",
         options: {
-          titre: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
-          sousTitre: "Communes exposées à la crue centennale",
+          titre: "Part de la surface agricole inondable",
+          sousTitre: "Part de la surface agricole communale en zone inondable (crue centennale)",
           champValeur: "s31f_part_surf_agri_zx_q100",
-          unite: "bâtiments", pas: 1, minInitial: 1
+          unite: "%", pas: 1, minInitial: 0
         }
       }
     },
     ruissellement: {
       champ: "s31f_part_surf_agri_zx_q101",
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s31f_part_surf_agri_zx_q101.geojson",
+      batimentsAleaUrl: "layers/s31f_parcelles_agri_zi_ruissel.pmtiles",
       classes: CarteOutils.classesSeuils("s31f_part_surf_agri_zx_q101", {
-        seuils: [2, 3, 5, 8],
-        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+        seuils: [1, 3, 6, 10],
+        labels: ["Moins de 1 %", "1 à moins de 3 %", "3 à moins de 6 %", "6 à moins de 10 %", "10 % et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s31f.html",
       graphique: {
         type: "barres",
         url: "layers/data_s31f_part_surf_agri_zx_q101.json",
         options: {
-          titre: "Part de la surface agricole inondable comparé à la surface agricole de la commune",
-          sousTitre: "Communes exposées au ruissellement",
+          titre: "Part de la surface agricole inondable",
+          sousTitre: "Part de la surface agricole communale en zone de ruissellement",
           champValeur: "s31f_part_surf_agri_zx_q101",
-          unite: "bâtiments", pas: 1, minInitial: 1
+          unite: "%", pas: 1, minInitial: 0
         }
       }
     }
@@ -126,15 +169,15 @@ Toutes les parcelles agricoles ne sont pas présentes dans le RPG (déclaration 
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Part de la surface agricole inondable comparé à la surface agricole de la commune"
+lib_ind <- "Part de la surface agricole inondable (%)"
 
-creer_tableau(champ = "s31f_part_surf_agri_zx_q100", libelle = lib_ind,
-              fichier = "debordement_s31f.html", unite = "nombre", na_libelle = "Aucun",
-              geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
-              dossier = file.path(racine, "tableaux"))
-creer_tableau(champ = "s31f_part_surf_agri_zx_q101", libelle = lib_ind,
-              fichier = "ruissellement_s31f.html", unite = "nombre", na_libelle = "Aucun",
-              geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
-              dossier = file.path(racine, "tableaux"))
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s31f_part_surf_agri_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s31f.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
 ```
-
