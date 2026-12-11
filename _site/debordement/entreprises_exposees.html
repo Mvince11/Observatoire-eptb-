@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.6.39">
@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Untitled – Observatoire de la vulnérabilité aux inondations Vienne - Clain</title>
+<title>Nombre d’entreprises exposées à l’inondation – Observatoire de la vulnérabilité aux inondations Vienne - Clain</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -19,6 +19,40 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -54,17 +88,17 @@ ul.task-list li input[type="checkbox"] {
   ],
   "show-item-context": false,
   "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
     "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
   }
 }</script>
 <script>
@@ -1153,6 +1187,41 @@ if (document.readyState === "loading") {
 
 </script>
 
+<!-- En-tête commun à toutes les pages de carte (débordement et ruissellement) -->
+<script>
+  (function () {
+    var p = location.pathname;
+    var base = (p.indexOf("/debordement/") !== -1 || p.indexOf("/ruissellement/") !== -1) ? "../" : "";
+    window.SITE_BASE = base;
+    function css(h) { document.write('<link rel="stylesheet" href="' + base + h + '">'); }
+    function js(s) { document.write('<script src="' + base + s + '"><\/script>'); }
+
+    // Bibliothèques
+    js("js/pmtiles.js");
+    js("js/maplibre.js");
+    css("js/maplibre.css");
+    css("js/photon-geocoder-autocomplete.min.css");
+    js("js/photon-geocoder-autocomplete.min.js");
+
+    // Code de l'observatoire, partagé par tous les indicateurs
+    js("js/tabs_dissapear.js");         // barre d'outils et fenêtres
+    js("js/carte.js");                  // la carte
+    js("js/fiche-indicateur.js");       // fenêtre « fiche de l'indicateur »
+    js("js/graphique-barres.js");       // graphique pour un indicateur numérique
+    js("js/graphique-categories.js");   // graphique pour un indicateur qualitatif
+    css("css/carte.css");               // interface de la carte
+    css("css/callouts-indicateur.css"); // style de la fiche d'information
+  })();
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<script src="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.css">
+<script>document.documentElement.classList.add('page-carte');</script>
+<style>
+  .footer { display: none !important; }
+</style>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -1172,7 +1241,7 @@ if (document.readyState === "loading") {
     <span class="navbar-title">Observatoire de la vulnérabilité aux inondations Vienne - Clain</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -1387,6 +1456,10 @@ if (document.readyState === "loading") {
     <a class="dropdown-item" href="../ruissellement/employes.html">
  <span class="dropdown-text">Emplois exposés</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../ruissellement/entreprises_exposees.html">
+ <span class="dropdown-text">Entreprises exposées</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -1461,18 +1534,14 @@ if (document.readyState === "loading") {
     </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<div id="quarto-content" class="quarto-container page-layout-custom page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
-    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Untitled</h1>
+<h1 class="title">Nombre d’entreprises exposées à l’inondation</h1>
 </div>
 
 
@@ -1489,10 +1558,175 @@ if (document.readyState === "loading") {
 </header>
 
 
+<script>
+window.INDICATEUR = {
+  nom: "Nombre d’entreprises exposées à l’inondation",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : les bâtiments d'activité en zone inondable sont colorés
+  unite: "bâtiments d'activité",
+  uniteCourte: "bât.",
+  popupLabel: "Entreprises exposées<br>à l’inondation",
+  survol: (p, texte) => texte === "1" ? "1 bâtiment d'activité" : /^[0-9]/.test(texte) ? `${texte} bâtiments d'activité` : "Aucun bâtiment d'activité",
+  fiche: { unite: "Nombre de bâtiments d'activité", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s36b_bat_act_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s36b_bat_act_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s36b_bat_act_zx_q100", {
+        seuils: [5, 20, 50, 200],
+        labels: ["1 à 4", "5 à 19", "20 à 49", "50 à 199", "200 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s36b.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s36b_bat_act_zx_q100.json",
+        options: {
+          titre: "Nombre d’entreprises exposées à l’inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s36b_bat_act_zx_q100",
+          unite: "bâtiments", pas: 5, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s36b_bat_act_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s36b_bat_act_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s36b_bat_act_zx_q101", {
+        seuils: [5, 20, 50, 200],
+        labels: ["1 à 4", "5 à 19", "20 à 49", "50 à 199", "200 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s36b.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s36b_bat_act_zx_q101.json",
+        options: {
+          titre: "Nombre d’entreprises exposées à l’inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s36b_bat_act_zx_q101",
+          unite: "bâtiments", pas: 50, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+<div class="cell" data-padding="0px" data-expandable="false" data-fill="true">
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="75" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 74;"><span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div id="hidden-content" style="display:none;">
+<div class="info_indicateur callout callout-style-default callout-warning callout-titled" title="Intitulé">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Intitulé
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<p>Nombre d’entreprises exposées à l’inondation<br>
+</p>
+</div>
+</div>
+</div>
+<div class="info_indicateur ind-description callout callout-style-default callout-warning callout-titled" title="Description">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Description
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>L’évaluation du nombre de bâtiments d’activité permet de rendre compte des dommages sur l’économie d’un territoire causés par une inondation.<br>
+</p>
+</div>
+</div>
+</div>
+<div class="info_indicateur ind-calcul callout callout-style-default callout-warning callout-titled" title="Modalité de calcul">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Modalité de calcul
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>L’indicateur consiste à compter les bâtiments d’activité qui sont dans la zone d’inondation.<br>
+Le résultat est agrégé à la commune.</p>
+</div>
+</div>
+</div>
+<div class="info_indicateur ind-vigilance callout callout-style-default callout-warning callout-titled" title="Point de vigilance">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Point de vigilance
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>L’emplacement des établissements, renseigné dans les bases de données (point), ne permet pas de déterminer la situation réelle de chacun des bâtiments des sites vis-à-vis de la zone inondable.<br>
+</p>
+</div>
+</div>
+</div>
+<div class="info_indicateur ind-sources callout callout-style-default callout-warning callout-titled" title="Données sources">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Données sources
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>©INSEE GeoSIREN (2025)</p>
+</div>
+</div>
+</div>
+</div>
 
 
 
-<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlxubWFwID0ge1xuICBjb25zdCBjb250YWluZXIgPSBodG1sYDxkaXYgY2xhc3M9XCJtYXAtY29udGFpbmVyXCIgaWQ9XCJtYXBcIj48L2Rpdj5gO1xuICB5aWVsZCBjb250YWluZXI7XG4gIGNyZWVyQ2FydGUoY29udGFpbmVyLCB3aW5kb3cuSU5ESUNBVEVVUik7XG59XG4ifV19
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../debordement";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
 window.document.addEventListener("DOMContentLoaded", function (event) {
   const toggleBodyColorMode = (bsSheetEl) => {
@@ -1536,12 +1770,12 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     // flash "checked"
     button.classList.add('code-copy-button-checked');
     var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copied!");
+    button.setAttribute("title", "Copié");
     let tooltip;
     if (window.bootstrap) {
       button.setAttribute("data-bs-toggle", "tooltip");
       button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copied!");
+      button.setAttribute("data-bs-title", "Copié");
       tooltip = new bootstrap.Tooltip(button, 
         { trigger: "manual", 
           customClass: "code-copy-button-tooltip",

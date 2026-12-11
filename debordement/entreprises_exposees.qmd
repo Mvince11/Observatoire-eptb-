@@ -1,5 +1,5 @@
 ---
-title: "Nombre d'entreprises exposées à l'inondation"
+title: "Nombre d’entreprises exposées à l’inondation"
 lang: fr
 back-to-top-navigation: false
 format:
@@ -12,54 +12,54 @@ format:
 ```{=html}
 <script>
 window.INDICATEUR = {
-  nom: "Nombre d'entreprises exposées à l'inondation",
+  nom: "Nombre d’entreprises exposées à l’inondation",
   donnees: "layers/indicateurs_debce.geojson",
   batiments: true,                       // bâtiments 3D : les bâtiments d'activité en zone inondable sont colorés
-  unite: "emplois",
-  uniteCourte: "emplois",
-  popupLabel: "Emplois exposés<br>à l’inondation",
-  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
-  fiche: { unite: "Nombre d'emplois", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  unite: "bâtiments d'activité",
+  uniteCourte: "bât.",
+  popupLabel: "Entreprises exposées<br>à l’inondation",
+  survol: (p, texte) => texte === "1" ? "1 bâtiment d'activité" : /^[0-9]/.test(texte) ? `${texte} bâtiments d'activité` : "Aucun bâtiment d'activité",
+  fiche: { unite: "Nombre de bâtiments d'activité", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
   modes: {
     debordement: {
       champ: "s36b_bat_act_zx_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
-      batimentsAleaUrl: "layers/s36b_bat_act_zx_q100.geojson",
+      batimentsAleaUrl: "layers/s36b_bat_act_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s36b_bat_act_zx_q100", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [5, 20, 50, 200],
+        labels: ["1 à 4", "5 à 19", "20 à 49", "50 à 199", "200 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s36b.html",
       graphique: {
         type: "barres",
         url: "layers/data_s36b_bat_act_zx_q100.json",
         options: {
-          titre: "Nombre d'entreprises exposées à l'inondation",
+          titre: "Nombre d’entreprises exposées à l’inondation",
           sousTitre: "Communes exposées à la crue centennale",
           champValeur: "s36b_bat_act_zx_q100",
-          unite: "emplois", pas: 10, minInitial: 1
+          unite: "bâtiments", pas: 5, minInitial: 1
         }
       }
     },
     ruissellement: {
       champ: "s36b_bat_act_zx_q101",
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s36a_bat_act_zi_ruissel.geojson",
+      batimentsAleaUrl: "layers/s36b_bat_act_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s36b_bat_act_zx_q101", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [5, 20, 50, 200],
+        labels: ["1 à 4", "5 à 19", "20 à 49", "50 à 199", "200 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s36b.html",
       graphique: {
         type: "barres",
         url: "layers/data_s36b_bat_act_zx_q101.json",
         options: {
-          titre: "Nombre d'entreprises exposées à l'inondation",
+          titre: "Nombre d’entreprises exposées à l’inondation",
           sousTitre: "Communes exposées au ruissellement",
           champValeur: "s36b_bat_act_zx_q101",
-          unite: "emplois", pas: 100, minInitial: 1
+          unite: "bâtiments", pas: 50, minInitial: 1
         }
       }
     }
@@ -113,16 +113,15 @@ L’emplacement des établissements, renseigné dans les bases de données (poin
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Nombre d'entreprises exposées à l'inondation"
+lib_ind <- "Nombre d’entreprises exposées à l’inondation"
 
 for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
-  champ <- paste0("s36a_employes_zx_", m[[2]])
+  champ <- paste0("s36b_bat_act_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s36a.html"), unite = "nombre", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s36b.html"), unite = "nombre", na_libelle = "Aucun",
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))
 }
 ```
-
