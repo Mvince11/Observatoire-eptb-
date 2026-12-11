@@ -1875,12 +1875,11 @@ Les dispositifs de gestion de crise s’appuient sur des enjeux potentiellement 
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-Les établissements utiles à la gestion de crise sont importés à partir de la BD TOPO®, notamment :  
-- des zones d’activité ou d’intérêt, en utilisant la catégorie ‘Administratif ou militaire’ et la nature ‘Caserne de pompiers’ / ‘Mairie’ / ‘Gendarmerie’ / ‘Police’ / ‘Préfecture’ / ‘Préfecture de région’ ;  
-- des équipements de transport de nature ‘Gare fret uniquement’ / ‘Gare routière’ / ‘Gare’ / ‘voyageurs et fret’ / ‘Gare voyageurs uniquement’ ;  
-- des aérodromes (nature ‘Aérodrome’).  
-Le croisement avec l’enveloppe de la zone inondable permet ensuite d’identifier les établissements utiles à la gestion de crise exposés.
-En plus de la conservation des entités (emprise de chaque établissement) dans la table finale, un décompte du nombre d’établissements est réalisé par commune.\
+Les établissements utiles à la gestion de crise sont importés à partir de la BD TOPO®, notamment :\
+- des zones d’activité ou d’intérêt, en utilisant la catégorie ‘Administratif ou militaire’ et la nature ‘Caserne de pompiers’ / ‘Mairie’ / ‘Gendarmerie’ / ‘Police’ / ‘Préfecture’ / ‘Préfecture de région’ ;\
+- des équipements de transport de nature ‘Gare fret uniquement’ / ‘Gare routière’ / ‘Gare’ / ‘voyageurs et fret’ / ‘Gare voyageurs uniquement’ ;\
+- des aérodromes (nature ‘Aérodrome’).\
+Le croisement avec l’enveloppe de la zone inondable permet ensuite d’identifier les établissements utiles à la gestion de crise exposés. En plus de la conservation des entités (emprise de chaque établissement) dans la table finale, un décompte du nombre d’établissements est réalisé par commune.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
@@ -1971,5 +1970,3 @@ creer_tableau(
 #                auto_unbox = TRUE, na = "null")
 ```
 ::::::::
-
-
