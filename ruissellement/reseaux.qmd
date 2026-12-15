@@ -1,0 +1,153 @@
+---
+title: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux qui abritent un poste en zone inondable sont colorés
+  unite: "postes",
+  uniteCourte: "postes",
+  popupLabel: "Postes électriques<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 poste électrique" : /^[0-9]/.test(texte) ? `${texte} postes électriques` : "Aucun poste électrique",
+  fiche: { unite: "Nombre de postes", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Postes de distribution électrique (points) en zone inondable : couches s210a_poste_elec_zi_*
+  enjeuxPonctuels: {
+    titre: "Poste de distribution électrique",
+    libelleLegende: "Poste en zone inondable",
+    couleur: "#f59e0b",
+    couleurPar: {
+      champ: "nom_grd",
+      titre: "Gestionnaire du réseau",
+      palette: {
+        "Enedis": "#f59e0b",
+        "SRD": "#2563eb",
+        "GÉRÉDIS": "#16a34a"
+      },
+      legende: [
+        ["#f59e0b", "Enedis"],
+        ["#2563eb", "SRD"],
+        ["#16a34a", "GÉRÉDIS"]
+      ]
+    },
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return (p.nom_poste ? ligne('Poste', esc(p.nom_poste)) : '') +
+             (p.nom_grd ? ligne('Gestionnaire', esc(p.nom_grd)) : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s210a_postes_elec_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s210a_poste_elec_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s210a_postes_elec_zx_q100", {
+        seuils: [2, 3, 5, 10],
+        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s210a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210a_postes_elec_zx_q100.json",
+        options: {
+          titre: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s210a_postes_elec_zx_q100",
+          unite: "postes", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s210a_postes_elec_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s210a_poste_elec_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s210a_postes_elec_zx_q101", {
+        seuils: [2, 3, 5, 10],
+        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s210a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210a_postes_elec_zx_q101.json",
+        options: {
+          titre: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s210a_postes_elec_zx_q101",
+          unite: "postes", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L’indicateur identifie les postes de distribution électrique qui sont dans la zone inondée.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+On croise la couche des postes de distribution avec la zone inondée, puis on agrège par commune.
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Les postes de distribution peuvent être protégé de l’eau, en étant par exemple surélevé. N’ayant pas cette information, l’indicateur peut prendre en compte ces postes protégés.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©ENEDIS - postes de distribution électrique (2025)\
+©SRD - postes de distribution électrique (2025)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s210a_postes_elec_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s210a.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```

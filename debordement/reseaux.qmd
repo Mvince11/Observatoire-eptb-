@@ -14,63 +14,48 @@ format:
 window.INDICATEUR = {
   nom: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,
-  unite: "enjeux",
-  uniteCourte: "enjeux",
-  popupLabel: "Enjeux de gestion de crise<br>en zone inondable",
-  survol: (p, texte) => texte === "1" ? "1 enjeu de gestion de crise" : /^[0-9]/.test(texte) ? `${texte} enjeux de gestion de crise` : "Aucun enjeu de gestion de crise",
-  fiche: { unite: "Nombre d'enjeux", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  batiments: true,                       // bâtiments 3D : ceux qui abritent un poste en zone inondable sont colorés
+  unite: "postes",
+  uniteCourte: "postes",
+  popupLabel: "Postes électriques<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 poste électrique" : /^[0-9]/.test(texte) ? `${texte} postes électriques` : "Aucun poste électrique",
+  fiche: { unite: "Nombre de postes", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Emprises des enjeux de gestion de crise en zone inondable (BD TOPO) : couches s114e_enjeux_crise_zi_*
+  // Postes de distribution électrique (points) en zone inondable : couches s210a_poste_elec_zi_*
   enjeuxPonctuels: {
-    titre: "Enjeu de gestion de crise",
-    libelleLegende: "Enjeu en zone inondable (contour sombre)",
-    couleur: "#1e293b",
-    polygones: true,                     // aplats de couleur 2D (sans hauteur)
-    sansBatiments: true,                 // la loupe n'affiche pas les bâtiments 3D
-    contourImpacte: "#1e293b",
-    opacite: 0.85,
+    titre: "Poste de distribution électrique",
+    libelleLegende: "Poste en zone inondable",
+    couleur: "#f59e0b",
     couleurPar: {
-      champ: "libelle",
-      titre: "Type d'enjeu",
+      champ: "nom_grd",
+      titre: "Gestionnaire du réseau",
       palette: {
-        "Mairie": "#2563eb",
-        "Caserne de pompiers": "#dc2626",
-        "Gendarmerie": "#1e3a8a",
-        "Police": "#0891b2",
-        "Préfecture": "#7c3aed",
-        "Gare voyageurs et fret": "#ea580c",
-        "Gare routière": "#f59e0b",
-        "Gare fret uniquement": "#92400e",
-        "Aérodrome": "#16a34a"
+        "Enedis": "#f59e0b",
+        "SRD": "#2563eb",
+        "GÉRÉDIS": "#16a34a"
       },
       legende: [
-        ["#2563eb", "Mairie"],
-        ["#dc2626", "Caserne de pompiers"],
-        ["#1e3a8a", "Gendarmerie"],
-        ["#0891b2", "Police"],
-        ["#7c3aed", "Préfecture"],
-        ["#ea580c", "Gare voyageurs et fret"],
-        ["#f59e0b", "Gare routière"],
-        ["#92400e", "Gare fret uniquement"],
-        ["#16a34a", "Aérodrome"]
+        ["#f59e0b", "Enedis"],
+        ["#2563eb", "SRD"],
+        ["#16a34a", "GÉRÉDIS"]
       ]
     },
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return p.libelle ? ligne('Type', esc(p.libelle)) : '';
+      return (p.nom_poste ? ligne('Poste', esc(p.nom_poste)) : '') +
+             (p.nom_grd ? ligne('Gestionnaire', esc(p.nom_grd)) : '');
     }
   },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
   modes: {
     debordement: {
-      champ: "s210a_poste_elec_zi_debce",
+      champ: "s210a_postes_elec_zx_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s210a_poste_elec_zi_debce.geojson",
-      classes: CarteOutils.classesSeuils("s210a_poste_elec_zi_debce", {
-        seuils: [2, 3, 4],
-        labels: ["1", "2", "3", "4 et plus"]
+      classes: CarteOutils.classesSeuils("s210a_postes_elec_zx_q100", {
+        seuils: [2, 3, 5, 10],
+        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s210a.html",
       graphique: {
@@ -79,8 +64,8 @@ window.INDICATEUR = {
         options: {
           titre: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
           sousTitre: "Communes exposées à la crue centennale",
-          champValeur: "s210a_poste_elec_zi_debce",
-          unite: "enjeux", pas: 1, minInitial: 1
+          champValeur: "s210a_postes_elec_zx_q100",
+          unite: "postes", pas: 1, minInitial: 1
         }
       }
     },
@@ -89,8 +74,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s210a_poste_elec_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s210a_postes_elec_zx_q101", {
-        seuils: [2, 3, 4],
-        labels: ["1", "2", "3", "4 et plus"]
+        seuils: [2, 3, 5, 10],
+        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s210a.html",
       graphique: {
@@ -100,7 +85,7 @@ window.INDICATEUR = {
           titre: "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation",
           sousTitre: "Communes exposées au ruissellement",
           champValeur: "s210a_postes_elec_zx_q101",
-          unite: "enjeux", pas: 1, minInitial: 1
+          unite: "postes", pas: 1, minInitial: 1
         }
       }
     }
@@ -157,10 +142,10 @@ source(file.path(racine, "_tableau.R"))
 lib_ind <- "Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation"
 
 for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
-  champ <- paste0("s114e_gestion_crise_zx_", m[[2]])
+  champ <- paste0("s210a_postes_elec_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s114e.html"), unite = "nombre", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s210a.html"), unite = "nombre", na_libelle = "Aucun",
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))
@@ -170,23 +155,23 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
 
 ```{r}
 #| echo: false
-#     library(sf)
-#     library(dplyr)
-#    library(jsonlite)
-#    library(stringi)
-# # 
-# #  # Charger le GeoJSON
-#       indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210a_postes_elec_zx_q100)
-# # # # # # # 
-#       write_json(indicateurs_debce, "../layers/data_s210a_poste_elec_zi_debce.json",
-#                  auto_unbox = TRUE, na = "null")
-# # 
-#  indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210a_postes_elec_zx_q101)
-# # # # # # # 
-#       write_json(indicateurs_ruissel, "../layers/data_s210a_postes_elec_zx_q101.json",
-#                  auto_unbox = TRUE, na = "null")
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210a_postes_elec_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s210a_postes_elec_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210a_postes_elec_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s210a_postes_elec_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
 ```
