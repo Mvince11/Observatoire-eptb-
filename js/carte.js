@@ -1333,7 +1333,7 @@
             id: lyrId, type: 'circle', source: srcId, layout: { visibility: 'none' },
             paint: {
               'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8, 16, 12],
-              'circle-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleur],
+              'circle-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(couleur)],
               'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': 0.95
             }
           });
