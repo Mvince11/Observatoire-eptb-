@@ -921,11 +921,18 @@
               ${E.toutesUrl && !E.couleurPar ? ligne('legend-toutes', E.toutesCouleur || '#94a3b8', E.toutesLegende || 'Autres éléments recensés', '') : ''}
               ${E.couleurPar ? `
               <div class="legend-hint" style="margin:6px 0 2px;font-size:12px;font-weight:600">${E.couleurPar.titre || 'Catégories'}</div>
-              <div class="legend-categories" style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:11.5px">
+              <div class="legend-categories" style="display:grid;max-height:112px;overflow-y:auto;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:11.5px">
                 ${E.couleurPar.legende.map(([c, l]) => `<div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="legend-swatch" style="background:${c};width:11px;height:11px;flex:0 0 auto;border:1px solid rgba(0,0,0,.25)"></span><span style="line-height:1.2">${l}</span></div>`).join('')}
               </div>` : ''}
             </div>`;
           legendStack.appendChild(enjeuxLegend);
+          const cats = enjeuxLegend.querySelector('.legend-categories');
+          if (cats) {   // liste de catégories : défilement interne, sans barre visible, avec fondu en bas
+            const maj = () => cats.classList.toggle('a-suite', cats.scrollHeight - cats.scrollTop - cats.clientHeight > 6);
+            cats.addEventListener('scroll', maj, { passive: true });
+            if (window.ResizeObserver) new ResizeObserver(maj).observe(cats);
+            setTimeout(maj, 300);
+          }
           if (E.couleurPar) {   // pastille « contour » pour les éléments impactés
             const sw = enjeuxLegend.querySelector('.legend-ponctuel-ligne .legend-swatch');
             if (sw) { sw.style.background = 'transparent'; sw.style.border = `2px solid ${E.contourImpacte || E.couleur || '#6d28d9'}`; }
@@ -1498,7 +1505,7 @@
           const nb = enjeuxLegend && enjeuxLegend.querySelector('.legend-ponctuel-ligne-nb');
           if (enjeuxLegend) enjeuxLegend.style.display = afficher ? 'block' : 'none';
           const gj = etatPoints[modeCourant].gj;
-          if (nb && gj) nb.textContent = gj.features.length;
+          if (nb) nb.textContent = gj ? gj.features.length : "";
         }
 
         async function synchroniserBatimentsAlea() {
