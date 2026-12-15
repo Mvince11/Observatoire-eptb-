@@ -75,8 +75,8 @@ website:
 
         - text: "Économie"
           menu:
-          - href: debordement/enjeux_associes.qmd
-            text: Nombre d'enjeux associés à des zones de concentration
+          # - href: debordement/enjeux_associes.qmd
+          #   text: Nombre d'enjeux associés à des zones de concentration
           - href: debordement/dommages_entreprises.qmd
             text: Dommages aux entreprises
           - href: debordement/employes.qmd
