@@ -159,6 +159,8 @@ website:
           menu:
           - href: ruissellement/etablissements_sensibles.qmd
             text: Établissements sensibles
+          - href: ruissellement/enjeux_susceptibles_dysfonctionner.qmd
+            text: Gestion de crise
           - href: ruissellement/monuments.qmd
             text: Patrimoine et monuments
             
