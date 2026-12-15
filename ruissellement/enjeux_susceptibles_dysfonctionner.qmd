@@ -1,0 +1,171 @@
+---
+title: "Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,
+  unite: "enjeux",
+  uniteCourte: "enjeux",
+  popupLabel: "Enjeux de gestion de crise<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 enjeu de gestion de crise" : /^[0-9]/.test(texte) ? `${texte} enjeux de gestion de crise` : "Aucun enjeu de gestion de crise",
+  fiche: { unite: "Nombre d'enjeux", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Emprises des enjeux de gestion de crise en zone inondable (BD TOPO) : couches s114e_enjeux_crise_zi_*
+  enjeuxPonctuels: {
+    titre: "Enjeu de gestion de crise",
+    libelleLegende: "Enjeu en zone inondable (contour sombre)",
+    couleur: "#1e293b",
+    polygones: true,                     // aplats de couleur 2D (sans hauteur)
+    sansBatiments: true,                 // la loupe n'affiche pas les bâtiments 3D
+    contourImpacte: "#1e293b",
+    opacite: 0.85,
+    couleurPar: {
+      champ: "libelle",
+      titre: "Type d'enjeu",
+      palette: {
+        "Mairie": "#2563eb",
+        "Caserne de pompiers": "#dc2626",
+        "Gendarmerie": "#1e3a8a",
+        "Police": "#0891b2",
+        "Préfecture": "#7c3aed",
+        "Gare voyageurs et fret": "#ea580c",
+        "Gare routière": "#f59e0b",
+        "Gare fret uniquement": "#92400e",
+        "Aérodrome": "#16a34a"
+      },
+      legende: [
+        ["#2563eb", "Mairie"],
+        ["#dc2626", "Caserne de pompiers"],
+        ["#1e3a8a", "Gendarmerie"],
+        ["#0891b2", "Police"],
+        ["#7c3aed", "Préfecture"],
+        ["#ea580c", "Gare voyageurs et fret"],
+        ["#f59e0b", "Gare routière"],
+        ["#92400e", "Gare fret uniquement"],
+        ["#16a34a", "Aérodrome"]
+      ]
+    },
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return p.libelle ? ligne('Type', esc(p.libelle)) : '';
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s114e_gestion_crise_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s114e_enjeux_crise_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s114e_gestion_crise_zx_q100", {
+        seuils: [2, 3, 4],
+        labels: ["1", "2", "3", "4 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s114e.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s114e_gestion_crise_zx_q100.json",
+        options: {
+          titre: "Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s114e_gestion_crise_zx_q100",
+          unite: "enjeux", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s114e_gestion_crise_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s114e_enjeux_crise_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s114e_gestion_crise_zx_q101", {
+        seuils: [2, 3, 4],
+        labels: ["1", "2", "3", "4 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s114e.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s114e_gestion_crise_zx_q101.json",
+        options: {
+          titre: "Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s114e_gestion_crise_zx_q101",
+          unite: "enjeux", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Les dispositifs de gestion de crise s’appuient sur des enjeux potentiellement vulnérables : bâtiments (mairie, salles polyvalentes, salles d’accueil, casernes de pompiers, gendarmeries, centres d’exploitation ...). Il s’agit d’évaluer si ces bâtiments sont exposés à l’inondation.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+Les établissements utiles à la gestion de crise sont importés à partir de la BD TOPO®, notamment :\
+- des zones d’activité ou d’intérêt, en utilisant la catégorie ‘Administratif ou militaire’ et la nature ‘Caserne de pompiers’ / ‘Mairie’ / ‘Gendarmerie’ / ‘Police’ / ‘Préfecture’ / ‘Préfecture de région’ ;\
+- des équipements de transport de nature ‘Gare fret uniquement’ / ‘Gare routière’ / ‘Gare’ / ‘voyageurs et fret’ / ‘Gare voyageurs uniquement’ ;\
+- des aérodromes (nature ‘Aérodrome’).\
+Le croisement avec l’enveloppe de la zone inondable permet ensuite d’identifier les établissements utiles à la gestion de crise exposés. En plus de la conservation des entités (emprise de chaque établissement) dans la table finale, un décompte du nombre d’établissements est réalisé par commune.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Les sites sont issus de la BD TOPO. On peut utiliser si possible d’autres bases plus précises et plus exhaustives (par exemple, bases de connaissance du SDIS).\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN - BD TOPO® (zones d'activité ou d'intérêt, équipements de transport, aérodromes)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre d’enjeux utiles à la gestion de crise susceptibles de dysfonctionner"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s114e_gestion_crise_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s114e.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```
