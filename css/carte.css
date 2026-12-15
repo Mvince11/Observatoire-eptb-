@@ -120,8 +120,21 @@ html.page-carte .legend-stack {
   bottom: 36px;
   left: 12px;
   gap: 8px;
-  overflow: visible;      /* pas d'ascenseur : les légendes se replient avec leur bouton */
+  /* Défilement vertical sans barre visible ; un fondu en bas signale qu'il y a une suite */
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;            /* Firefox */
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+  padding: 2px 6px 6px 2px;         /* évite de rogner les ombres */
+  margin: -2px -6px -6px -2px;
   pointer-events: auto;
+}
+html.page-carte .legend-stack::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html.page-carte .legend-stack.a-suite {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 html.page-carte .map-legend {
   background: rgba(255, 255, 255, .95);
@@ -579,4 +592,12 @@ html.page-carte #rightTabs .tool-btn.active {
   border-radius: 3px;
   flex: 0 0 auto;
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .2);
+}
+
+/* Liste de catégories de légende : défilement discret (pas de barre visible) */
+html.page-carte .legend-categories { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+html.page-carte .legend-categories::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html.page-carte .legend-categories.a-suite {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
 }
