@@ -173,23 +173,23 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
 
 ```{r}
 #| echo: false
-   library(sf)
-   library(dplyr)
-  library(jsonlite)
-  library(stringi)
-
- # Charger le GeoJSON
-     indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-       st_drop_geometry() %>%
-       select(nom, s114e_gestion_crise_zx_q100)
-# # # # # 
-     write_json(indicateurs_debce, "../layers/data_s114e_gestion_crise_zx_q100.json",
-                auto_unbox = TRUE, na = "null")
-
-indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-       st_drop_geometry() %>%
-       select(nom, s114e_gestion_crise_zx_q101)
-# # # # # 
-     write_json(indicateurs_ruissel, "../layers/data_s114e_gestion_crise_zx_q101.json",
-                auto_unbox = TRUE, na = "null")
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s114e_gestion_crise_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s114e_gestion_crise_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s114e_gestion_crise_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s114e_gestion_crise_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
 ```
