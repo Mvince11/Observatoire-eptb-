@@ -1,0 +1,140 @@
+---
+title: "Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,                       // bâtiments 3D : ceux qui abritent un monument en zone inondable sont colorés
+  unite: "monuments",
+  uniteCourte: "mon.",
+  popupLabel: "Monuments historiques<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 monument" : /^[0-9]/.test(texte) ? `${texte} monuments` : "Aucun monument",
+  fiche: { unite: "Nombre de monuments", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Monuments historiques (points) en zone inondable : couches s24a_monuments_histo_zi_*
+  enjeuxPonctuels: {
+    titre: "Monument historique",
+    libelleLegende: "Monument en zone inondable",
+    couleur: "#9333ea",
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const prot = s => String(s).split(';').filter(x => !/^protection (totale|partielle)$/i.test(x.trim())).join(', ');
+      return (p.denomination_de_l_edifice ? ligne('Édifice', esc(p.denomination_de_l_edifice)) : '') +
+             (p.typologie_de_la_protection ? ligne('Protection', esc(prot(p.typologie_de_la_protection))) : '') +
+             (p.reference ? ligne('Référence', esc(p.reference)) : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s24a_monuments_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s24a_monuments_histo_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s24a_monuments_zx_q100", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s24a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s24a_monuments_zx_q100.json",
+        options: {
+          titre: "Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s24a_monuments_zx_q100",
+          unite: "monuments", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s24a_monuments_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s24a_monuments_histo_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s24a_monuments_zx_q101", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s24a.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s24a_monuments_zx_q101.json",
+        options: {
+          titre: "Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s24a_monuments_zx_q101",
+          unite: "monuments", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::: {#hidden-content style="display:none;"}
+
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Les monuments historiques, bâtiments patrimoniaux et musées, ainsi que les collections qu’ils abritent sont susceptibles d’être endommagés par une inondation. Il s’agit d’identifier les principaux bâtiments exposés. Seul un diagnostic individuel peut permettre d’aller plus loin et d’identifier la vulnérabilité de chaque enjeu.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+L’objectif est alors de croiser les entités de points correspondant aux bâtiments patrimoniaux avec la zone inondable. Le résultat de l’indicateur est l’agrégation par commune du nombre de bâtiments situés en zone inondable.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Rien de particulier\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©Culture - Monuments historiques (2025)
+:::
+
+::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptibles d’être endommagés (enjeux culturels)"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s24a_monuments_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s24a.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```

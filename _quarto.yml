@@ -159,6 +159,8 @@ website:
           menu:
           - href: ruissellement/etablissements_sensibles.qmd
             text: Établissements sensibles
+          - href: ruissellement/monuments.qmd
+            text: Patrimoine et monuments
             
         - text: "Agriculture"
           menu:
