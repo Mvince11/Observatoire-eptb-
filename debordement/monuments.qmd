@@ -88,19 +88,19 @@ Nombre de musées / bâtiments et édifices patrimoniaux / monuments susceptible
 :::
 
 ::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
-L'évaluation du nombre d'employés impactés par l'inondation permet de rendre compte des dommages sur l'économie d'un territoire causés par une inondation.\
+Les monuments historiques, bâtiments patrimoniaux et musées, ainsi que les collections qu’ils abritent sont susceptibles d’être endommagés par une inondation. Il s’agit d’identifier les principaux bâtiments exposés. Seul un diagnostic individuel peut permettre d’aller plus loin et d’identifier la vulnérabilité de chaque enjeu.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-L'indicateur consiste à compter les employés dans les bâtiments d'activité qui sont dans la zone d'inondation. Le résultat est agrégé à la commune.\
+L’objectif est alors de croiser les entités de points correspondant aux bâtiments patrimoniaux avec la zone inondable. Le résultat de l’indicateur est l’agrégation par commune du nombre de bâtiments situés en zone inondable.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
-L'évaluation du nombre d'employé est contenue dans la base GeoSIREN, à travers 2 valeurs, seuil haut et seuil bas. Pour cet indicateur, la valeur moyenne est retenue (pop_employes_bas+pop_employes_haut)/2\
+Rien de particulier\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
-©INSEE GeoSIREN (2025)
+©Culture - Monuments historiques (2025)
 :::
 
 ::::
