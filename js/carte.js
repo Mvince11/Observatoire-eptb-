@@ -1859,7 +1859,7 @@
           }
           const feature = e.features[0];
           const p = feature.properties;
-          const image = logosParNom.get(cleLogo(p.nom));
+          const image = p.logo || logosParNom.get(cleLogo(p.nom));   // champ « logo » de la couche, sinon index par nom
           const nom = p.nom || 'Commune';
           const insee = p.insee_com ? `INSEE ${p.insee_com}` : '';
           const population = p.population

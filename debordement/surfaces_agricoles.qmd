@@ -137,8 +137,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Part de la surface agricole inondable comparé à la surface agricole de la commune\
 :::
@@ -159,8 +158,7 @@ Toutes les parcelles agricoles ne sont pas présentes dans le RPG (déclaration 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
 ©IGN RPG (2024)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false

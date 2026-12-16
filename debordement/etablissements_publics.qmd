@@ -14,78 +14,33 @@ format:
 window.INDICATEUR = {
   nom: "Dommages aux établissements publics en fonction de paramètres hydrauliques",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux qui abritent un poste en zone inondable sont colorés
-  unite: "postes",
-  uniteCourte: "postes",
-  popupLabel: "Postes électriques<br>en zone inondable",
-  survol: (p, texte) => texte === "1" ? "1 poste électrique" : /^[0-9]/.test(texte) ? `${texte} postes électriques` : "Aucun poste électrique",
-  fiche: { unite: "Nombre de postes", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  batiments: false,                      // pas de couche additive pour cet indicateur : pas de loupe ni de bâtiments
+  unite: "€",
+  uniteCourte: "€",
+  popupLabel: "Dommages aux établissements publics<br>en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} € de dommages` : "Aucun dommage",
+  resume: (s) => `<strong>${(s.total / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</strong> M€ de dommages · ` +
+                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Montant des dommages (€)", zones: { debordement: "Zone inondable de débordement" } },
 
-  // Postes de distribution électrique (points) en zone inondable : couches s210a_poste_elec_zi_*
-  enjeuxPonctuels: {
-    titre: "Poste de distribution électrique",
-    libelleLegende: "Poste en zone inondable",
-    couleur: "#f59e0b",
-    couleurPar: {
-      champ: "nom_grd",
-      titre: "Gestionnaire du réseau",
-      palette: {
-        "Enedis": "#f59e0b",
-        "SRD": "#2563eb",
-        "GÉRÉDIS": "#16a34a"
-      },
-      legende: [
-        ["#f59e0b", "Enedis"],
-        ["#2563eb", "SRD"],
-        ["#16a34a", "GÉRÉDIS"]
-      ]
-    },
-    popup: (p, ligne) => {
-      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return (p.nom_poste ? ligne('Poste', esc(p.nom_poste)) : '') +
-             (p.nom_grd ? ligne('Gestionnaire', esc(p.nom_grd)) : '');
-    }
-  },
-
-  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  // Seul l'aléa débordement existe : le switch Débordement / Ruissellement est grisé
   modes: {
     debordement: {
       champ: "s28a_dom_etab_pub_zq_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
-      batimentsAleaUrl: "layers/s210a_poste_elec_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s28a_dom_etab_pub_zq_q100", {
-        seuils: [2, 3, 5, 10],
-        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
+        seuils: [10000, 50000, 100000, 300000],
+        labels: ["1 à 9 999 €", "10 000 à 49 999 €", "50 000 à 99 999 €", "100 000 à 299 999 €", "300 000 € et plus"]
       }),
-      tableauUrl: "tableaux/debordement_s210a.html",
+      tableauUrl: "tableaux/debordement_s28a.html",
       graphique: {
         type: "barres",
         url: "layers/data_s28a_dom_etab_pub_zq_q100.json",
         options: {
           titre: "Dommages aux établissements publics en fonction de paramètres hydrauliques",
-          sousTitre: "Communes exposées à la crue centennale",
+          sousTitre: "Dommages aux établissements publics en euros, par commune (crue centennale)",
           champValeur: "s28a_dom_etab_pub_zq_q100",
-          unite: "postes", pas: 1, minInitial: 1
-        }
-      }
-    },
-    ruissellement: {
-      champ: "s210a_postes_elec_zx_q101",
-      indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s210a_poste_elec_zi_ruissel.geojson",
-      classes: CarteOutils.classesSeuils("s210a_postes_elec_zx_q101", {
-        seuils: [2, 3, 5, 10],
-        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
-      }),
-      tableauUrl: "tableaux/ruissellement_s210a.html",
-      graphique: {
-        type: "barres",
-        url: "layers/data_s210a_postes_elec_zx_q101.json",
-        options: {
-          titre: "Dommages aux établissements publics en fonction de paramètres hydrauliques",
-          sousTitre: "Communes exposées au ruissellement",
-          champValeur: "s210a_postes_elec_zx_q101",
-          unite: "postes", pas: 1, minInitial: 1
+          unite: "€", pas: 500000, minInitial: 0
         }
       }
     }
@@ -142,37 +97,11 @@ if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
 lib_ind <- "Dommages aux établissements publics en fonction de paramètres hydrauliques"
 
-for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
-  champ <- paste0("s210a_postes_elec_zx_", m[[2]])
-  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
-  creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s210a.html"), unite = "nombre", na_libelle = "Aucun",
-                geojson = geo, dossier = file.path(racine, "tableaux"))
-  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
-                     geojson = geo, dossier = file.path(racine, "layers"))
-}
+champ <- "s28a_dom_etab_pub_zq_q100"
+geo <- file.path(racine, "layers/indicateurs_debce.geojson")
+creer_tableau(champ = champ, libelle = lib_ind,
+              fichier = "debordement_s28a.html", unite = "euros", na_libelle = "Aucun",
+              geojson = geo, dossier = file.path(racine, "tableaux"))
+exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                   geojson = geo, dossier = file.path(racine, "layers"))
 ```
-
-```{r}
-#| echo: false
-#     library(sf)
-#     library(dplyr)
-#    library(jsonlite)
-#    library(stringi)
-# # 
-# #  # Charger le GeoJSON
-#       indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s28a_dom_etab_pub_zq_q100)
-# # # # # # # 
-#       write_json(indicateurs_debce, "../layers/data_s28a_dom_etab_pub_zq_q100.json",
-#                  auto_unbox = TRUE, na = "null")
-# 
-# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-#        st_drop_geometry() %>%
-#        select(nom, s210a_postes_elec_zx_q101)
-# # # # # # 
-#      write_json(indicateurs_ruissel, "../layers/data_s210a_postes_elec_zx_q101.json",
-#                 auto_unbox = TRUE, na = "null")
-```
-
