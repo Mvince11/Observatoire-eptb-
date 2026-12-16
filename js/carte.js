@@ -900,7 +900,7 @@
         let enjeuxLegend = null;
         if (CFG.enjeuxPonctuels) {
           const E = CFG.enjeuxPonctuels;
-          const rond = E.polygones ? '3px' : '50%';
+          const rond = E.lignes ? '2px' : (E.polygones ? '3px' : '50%');
           const ligne = (cls, couleur, libelle, nb) => `
             <div class="legend-ponctuel ${cls}" style="display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13px">
               <span class="legend-swatch" style="background:${couleur};border-radius:${rond}"></span>
@@ -1323,7 +1323,15 @@
           }
           const couleur = PTS.couleur || '#1e3a8a';
           if (PTS.polygones) await assurerToutes();
-          map.addLayer(PTS.polygones ? {
+          map.addLayer(PTS.lignes ? {                       // tronçons linéaires (routes, voies ferrées…)
+            id: lyrId, type: 'line', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}),
+            layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(couleur)],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 2.4, 16, 5, 19, 9],
+              'line-opacity': PTS.opacite != null ? PTS.opacite : 0.95
+            }
+          } : PTS.polygones ? {
             id: lyrId, type: 'fill', source: srcId, ...(sourceLayer ? { 'source-layer': sourceLayer } : {}), layout: { visibility: 'none' },
             paint: {
               'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(couleur)],
