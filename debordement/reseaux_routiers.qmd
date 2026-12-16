@@ -14,36 +14,52 @@ format:
 window.INDICATEUR = {
   nom: "Linéaire de routes intercepté par la zone inondable",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux qui abritent un poste en zone inondable sont colorés
-  unite: "postes",
-  uniteCourte: "postes",
-  popupLabel: "Postes électriques<br>en zone inondable",
-  survol: (p, texte) => texte === "1" ? "1 poste électrique" : /^[0-9]/.test(texte) ? `${texte} postes électriques` : "Aucun poste électrique",
-  fiche: { unite: "Nombre de postes", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  batiments: true,
+  unite: "km",
+  uniteCourte: "km",
+  popupLabel: "Routes en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de routes inondables` : "Aucune route inondable",
+  resume: (s) => `<strong>${Math.round(s.total).toLocaleString('fr-FR')}</strong> km de routes · ` +
+                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Linéaire de routes (km)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Postes de distribution électrique (points) en zone inondable : couches s210a_poste_elec_zi_*
+  // Tronçons de routes (lignes) en zone inondable : couches s210e_routes_zi_*
   enjeuxPonctuels: {
-    titre: "Poste de distribution électrique",
-    libelleLegende: "Poste en zone inondable",
-    couleur: "#f59e0b",
+    titre: "Tronçon de route",
+    libelleLegende: "Route en zone inondable",
+    couleur: "#475569",
+    lignes: true,                        // tracés linéaires (sans bâtiments 3D)
+    sansBatiments: true,
     couleurPar: {
-      champ: "nom_grd",
-      titre: "Gestionnaire du réseau",
+      champ: "nature",
+      titre: "Nature de la voie",
       palette: {
-        "Enedis": "#f59e0b",
-        "SRD": "#2563eb",
-        "GÉRÉDIS": "#16a34a"
+        "Route à 1 chaussée": "#475569",
+        "Route à 2 chaussées": "#1e293b",
+        "Type autoroutier": "#dc2626",
+        "Bretelle": "#ea580c",
+        "Rond-point": "#7c3aed",
+        "Route empierrée": "#a16207",
+        "Chemin": "#16a34a",
+        "Sentier": "#0d9488",
+        "Escalier": "#db2777"
       },
       legende: [
-        ["#f59e0b", "Enedis"],
-        ["#2563eb", "SRD"],
-        ["#16a34a", "GÉRÉDIS"]
+        ["#475569", "Route à 1 chaussée"],
+        ["#1e293b", "Route à 2 chaussées"],
+        ["#dc2626", "Type autoroutier"],
+        ["#ea580c", "Bretelle"],
+        ["#7c3aed", "Rond-point"],
+        ["#a16207", "Route empierrée"],
+        ["#16a34a", "Chemin"],
+        ["#0d9488", "Sentier"],
+        ["#db2777", "Escalier"]
       ]
     },
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return (p.nom_poste ? ligne('Poste', esc(p.nom_poste)) : '') +
-             (p.nom_grd ? ligne('Gestionnaire', esc(p.nom_grd)) : '');
+      return (p.nature ? ligne('Nature', esc(p.nature)) : '') +
+             (p.importance ? ligne('Importance', esc(p.importance) + ' (1 = la plus forte, 6 = la plus faible)') : '');
     }
   },
 
@@ -54,8 +70,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s210e_routes_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s210e_routes_inondees_zx_q100", {
-        seuils: [2, 3, 5, 10],
-        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
       }),
       tableauUrl: "tableaux/debordement_s210e.html",
       graphique: {
@@ -63,29 +79,29 @@ window.INDICATEUR = {
         url: "layers/data_s210e_routes_inondees_zx_q100.json",
         options: {
           titre: "Linéaire de routes intercepté par la zone inondable",
-          sousTitre: "Communes exposées à la crue centennale",
+          sousTitre: "Linéaire de routes inondables par commune (crue centennale)",
           champValeur: "s210e_routes_inondees_zx_q100",
-          unite: "postes", pas: 1, minInitial: 1
+          unite: "km", pas: 10, minInitial: 0
         }
       }
     },
     ruissellement: {
       champ: "s210e_routes_inondees_zx_q101",
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
-      batimentsAleaUrl: "layers/s210a_poste_elec_zi_ruissel.geojson",
+      batimentsAleaUrl: "layers/s210e_routes_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s210e_routes_inondees_zx_q101", {
-        seuils: [2, 3, 5, 10],
-        labels: ["1", "2", "3 à 4", "5 à 9", "10 et plus"]
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
       }),
-      tableauUrl: "tableaux/ruissellement_s210a.html",
+      tableauUrl: "tableaux/ruissellement_s210e.html",
       graphique: {
         type: "barres",
         url: "layers/data_s210e_routes_inondees_zx_q101.json",
         options: {
           titre: "Linéaire de routes intercepté par la zone inondable",
-          sousTitre: "Communes exposées au ruissellement",
+          sousTitre: "Linéaire de routes inondables par commune (ruissellement)",
           champValeur: "s210e_routes_inondees_zx_q101",
-          unite: "postes", pas: 1, minInitial: 1
+          unite: "km", pas: 10, minInitial: 0
         }
       }
     }
@@ -107,7 +123,7 @@ map = {
 }
 ```
 
-:::::::: {#hidden-content style="display:none;"}
+:::::::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Linéaire de routes intercepté par la zone inondable\
 :::
@@ -143,7 +159,7 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
   champ <- paste0("s210e_routes_inondees_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s210e.html"), unite = "nombre", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s210e.html"), unite = "km", na_libelle = "Aucun",
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))
@@ -152,23 +168,23 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
 
 ```{r}
 #| echo: false
-#     library(sf)
-#     library(dplyr)
-#     library(jsonlite)
-#     library(stringi)
-# # 
-# #  # Charger le GeoJSON
-#       indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210e_routes_inondees_zx_q100)
-# # # # # # # 
-#       write_json(indicateurs_debce, "../layers/data_s210e_routes_inondees_zx_q100.json",
-#                  auto_unbox = TRUE, na = "null")
-# # 
-#  indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210e_routes_inondees_zx_q101)
-# # # # # # # 
-#       write_json(indicateurs_ruissel, "../layers/data_s210e_routes_inondees_zx_q101.json",
-#                  auto_unbox = TRUE, na = "null")
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210e_routes_inondees_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s210e_routes_inondees_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210e_routes_inondees_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s210e_routes_inondees_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
 ```

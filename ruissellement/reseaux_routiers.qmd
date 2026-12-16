@@ -1,0 +1,190 @@
+---
+title: "Linéaire de routes intercepté par la zone inondable"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Linéaire de routes intercepté par la zone inondable",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,
+  unite: "km",
+  uniteCourte: "km",
+  popupLabel: "Routes en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de routes inondables` : "Aucune route inondable",
+  resume: (s) => `<strong>${Math.round(s.total).toLocaleString('fr-FR')}</strong> km de routes · ` +
+                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Linéaire de routes (km)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Tronçons de routes (lignes) en zone inondable : couches s210e_routes_zi_*
+  enjeuxPonctuels: {
+    titre: "Tronçon de route",
+    libelleLegende: "Route en zone inondable",
+    couleur: "#475569",
+    lignes: true,                        // tracés linéaires (sans bâtiments 3D)
+    sansBatiments: true,
+    couleurPar: {
+      champ: "nature",
+      titre: "Nature de la voie",
+      palette: {
+        "Route à 1 chaussée": "#475569",
+        "Route à 2 chaussées": "#1e293b",
+        "Type autoroutier": "#dc2626",
+        "Bretelle": "#ea580c",
+        "Rond-point": "#7c3aed",
+        "Route empierrée": "#a16207",
+        "Chemin": "#16a34a",
+        "Sentier": "#0d9488",
+        "Escalier": "#db2777"
+      },
+      legende: [
+        ["#475569", "Route à 1 chaussée"],
+        ["#1e293b", "Route à 2 chaussées"],
+        ["#dc2626", "Type autoroutier"],
+        ["#ea580c", "Bretelle"],
+        ["#7c3aed", "Rond-point"],
+        ["#a16207", "Route empierrée"],
+        ["#16a34a", "Chemin"],
+        ["#0d9488", "Sentier"],
+        ["#db2777", "Escalier"]
+      ]
+    },
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return (p.nature ? ligne('Nature', esc(p.nature)) : '') +
+             (p.importance ? ligne('Importance', esc(p.importance) + ' (1 = la plus forte, 6 = la plus faible)') : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s210e_routes_inondees_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s210e_routes_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s210e_routes_inondees_zx_q100", {
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s210e.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210e_routes_inondees_zx_q100.json",
+        options: {
+          titre: "Linéaire de routes intercepté par la zone inondable",
+          sousTitre: "Linéaire de routes inondables par commune (crue centennale)",
+          champValeur: "s210e_routes_inondees_zx_q100",
+          unite: "km", pas: 10, minInitial: 0
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s210e_routes_inondees_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s210e_routes_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s210e_routes_inondees_zx_q101", {
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s210e.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210e_routes_inondees_zx_q101.json",
+        options: {
+          titre: "Linéaire de routes intercepté par la zone inondable",
+          sousTitre: "Linéaire de routes inondables par commune (ruissellement)",
+          champValeur: "s210e_routes_inondees_zx_q101",
+          unite: "km", pas: 10, minInitial: 0
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::::::::::: {#hidden-content style="display:none;"}
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Linéaire de routes intercepté par la zone inondable\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L’indicateur cherche à identifier les routes situées en zone inondable et qui seraient susceptibles d’être endommagées.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+Le linéaire de routes impactées est calculé à partir de la couche des routes de la BD TOPO de l’IGN. On intersecte cette couche avec la zone inondable pour sélectionner les tronçons impactés.\
+Le résultat de l’indicateur est obtenu en agrégeant le linéaire routier impacté par commune. Les ponts surélevés, identifiés dans la couche tronçons de route de la BDTOPO, ont été exclus.
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Certaines routes surelevées peuvent intersecter la zone inondable. Un travail fin de terrain permettrait de corriger ces erreurs.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN BD TOPO - Tronçons de route (2025)
+:::
+::::::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Linéaire de routes intercepté par la zone inondable"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s210e_routes_inondees_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s210e.html"), unite = "km", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```
+
+```{r}
+#| echo: false
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210e_routes_inondees_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s210e_routes_inondees_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210e_routes_inondees_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s210e_routes_inondees_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
+```
