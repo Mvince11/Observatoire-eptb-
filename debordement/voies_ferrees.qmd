@@ -15,51 +15,42 @@ window.INDICATEUR = {
   nom: "Linéaire de voies ferrées intercepté par la zone inondable",
   donnees: "layers/indicateurs_debce.geojson",
   batiments: true,
-  unite: "km",
-  uniteCourte: "km",
-  popupLabel: "Routes en zone inondable",
-  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de routes inondables` : "Aucune route inondable",
-  resume: (s) => `<strong>${Math.round(s.total).toLocaleString('fr-FR')}</strong> km de routes · ` +
+  unite: "m",
+  uniteCourte: "m",
+  popupLabel: "Voies ferrées en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} m de voies ferrées inondables` : "Aucune voie ferrée inondable",
+  resume: (s) => `<strong>${(s.total / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</strong> km de voies ferrées · ` +
                  `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
-  fiche: { unite: "Linéaire de routes (km)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+  fiche: { unite: "Linéaire de voies ferrées (m)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
-  // Tronçons de routes (lignes) en zone inondable : couches s210c_routes_zi_*
+  // Tronçons de voies ferrées (lignes) en zone inondable : couches s210c_voies_ferrees_zi_*
   enjeuxPonctuels: {
-    titre: "Tronçon de route",
-    libelleLegende: "Route en zone inondable",
-    couleur: "#475569",
+    titre: "Tronçon de voie ferrée",
+    libelleLegende: "Voie ferrée en zone inondable",
+    couleur: "#7c3aed",
     lignes: true,                        // tracés linéaires (sans bâtiments 3D)
     sansBatiments: true,
     couleurPar: {
       champ: "nature",
       titre: "Nature de la voie",
       palette: {
-        "Route à 1 chaussée": "#475569",
-        "Route à 2 chaussées": "#1e293b",
-        "Type autoroutier": "#dc2626",
-        "Bretelle": "#ea580c",
-        "Rond-point": "#7c3aed",
-        "Route empierrée": "#a16207",
-        "Chemin": "#16a34a",
-        "Sentier": "#0d9488",
-        "Escalier": "#db2777"
+        "Voie ferrée principale": "#1e293b",
+        "LGV": "#dc2626",
+        "Voie de service": "#0891b2",
+        "Sans objet": "#94a3b8"
       },
       legende: [
-        ["#475569", "Route à 1 chaussée"],
-        ["#1e293b", "Route à 2 chaussées"],
-        ["#dc2626", "Type autoroutier"],
-        ["#ea580c", "Bretelle"],
-        ["#7c3aed", "Rond-point"],
-        ["#a16207", "Route empierrée"],
-        ["#16a34a", "Chemin"],
-        ["#0d9488", "Sentier"],
-        ["#db2777", "Escalier"]
+        ["#1e293b", "Voie ferrée principale"],
+        ["#dc2626", "LGV"],
+        ["#0891b2", "Voie de service"],
+        ["#94a3b8", "Sans objet"]
       ]
     },
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       return (p.nature ? ligne('Nature', esc(p.nature)) : '') +
-             (p.importance ? ligne('Importance', esc(p.importance) + ' (1 = la plus forte, 6 = la plus faible)') : '');
+             (p.electrifie ? ligne('Électrifiée', esc(p.electrifie)) : '') +
+             (p.nb_voies ? ligne('Nombre de voies', esc(p.nb_voies)) : '');
     }
   },
 
@@ -68,10 +59,10 @@ window.INDICATEUR = {
     debordement: {
       champ: "s210c_voies_ferrees_inondees_zx_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
-      batimentsAleaUrl: "layers/s210c_routes_zi_debce.geojson",
+      batimentsAleaUrl: "layers/s210c_voies_ferrees_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s210c_voies_ferrees_inondees_zx_q100", {
-        seuils: [1, 5, 10, 25],
-        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+        seuils: [100, 500, 1000, 5000],
+        labels: ["Moins de 100 m", "100 à moins de 500 m", "500 m à moins de 1 km", "1 à moins de 5 km", "5 km et plus"]
       }),
       tableauUrl: "tableaux/debordement_s210c.html",
       graphique: {
@@ -79,9 +70,9 @@ window.INDICATEUR = {
         url: "layers/data_s210c_voies_ferrees_inondees_zx_q100.json",
         options: {
           titre: "Linéaire de voies ferrées intercepté par la zone inondable",
-          sousTitre: "Linéaire de routes inondables par commune (crue centennale)",
+          sousTitre: "Linéaire de voies ferrées inondables par commune (crue centennale)",
           champValeur: "s210c_voies_ferrees_inondees_zx_q100",
-          unite: "km", pas: 10, minInitial: 0
+          unite: "m", pas: 500, minInitial: 0
         }
       }
     },
@@ -90,8 +81,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s210c_voies_ferrees_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s210c_voies_ferrees_inondees_zx_q101", {
-        seuils: [1, 5, 10, 25],
-        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+        seuils: [100, 500, 1000, 5000],
+        labels: ["Moins de 100 m", "100 à moins de 500 m", "500 m à moins de 1 km", "1 à moins de 5 km", "5 km et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s210c.html",
       graphique: {
@@ -99,9 +90,9 @@ window.INDICATEUR = {
         url: "layers/data_s210c_voies_ferrees_inondees_zx_q101.json",
         options: {
           titre: "Linéaire de voies ferrées intercepté par la zone inondable",
-          sousTitre: "Linéaire de routes inondables par commune (ruissellement)",
+          sousTitre: "Linéaire de voies ferrées inondables par commune (ruissellement)",
           champValeur: "s210c_voies_ferrees_inondees_zx_q101",
-          unite: "km", pas: 10, minInitial: 0
+          unite: "m", pas: 500, minInitial: 0
         }
       }
     }
@@ -123,7 +114,7 @@ map = {
 }
 ```
 
-:::::::::::: {#hidden-content style="display:none;"}
+:::::::::::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Linéaire de voies ferrées intercepté par la zone inondable\
 :::
@@ -160,7 +151,7 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
   champ <- paste0("s210c_voies_ferrees_inondees_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s210c.html"), unite = "km", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s210c.html"), unite = "m", na_libelle = "Aucun",
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))
@@ -169,23 +160,23 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
 
 ```{r}
 #| echo: false
-#   library(sf)
+#    library(sf)
 #    library(dplyr)
 #   library(jsonlite)
 #   library(stringi)
 # 
 #  # Charger le GeoJSON
-#       indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210c_voies_ferrees_inondees_zx_q100)
-# # # # # # # 
-#       write_json(indicateurs_debce, "../layers/data_s210c_voies_ferrees_inondees_zx_q100.json",
-#                  auto_unbox = TRUE, na = "null")
-# # 
-#  indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
-#         st_drop_geometry() %>%
-#         select(nom, s210c_voies_ferrees_inondees_zx_q101)
-# # # # # # # 
-#       write_json(indicateurs_ruissel, "../layers/data_s210c_voies_ferrees_inondees_zx_q101.json",
-#                  auto_unbox = TRUE, na = "null")
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210c_voies_ferrees_inondees_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s210c_voies_ferrees_inondees_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210c_voies_ferrees_inondees_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s210c_voies_ferrees_inondees_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
 ```
