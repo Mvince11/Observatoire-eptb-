@@ -169,6 +169,8 @@ website:
             text: Routes
           - href: ruissellement/voies_ferrees.qmd
             text: Voies ferrées
+          - href: ruissellement/reseaux_bus.qmd
+            text: Réseau de bus
             
         - text: "Agriculture"
           menu:
