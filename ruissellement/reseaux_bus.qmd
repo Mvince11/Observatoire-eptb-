@@ -1,0 +1,193 @@
+---
+title: "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: true,
+  unite: "km",
+  uniteCourte: "km",
+  popupLabel: "Lignes de bus en zone inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de lignes de bus inondables` : "Aucune ligne de bus inondable",
+  resume: (s) => `<strong>${Math.round(s.total).toLocaleString('fr-FR')}</strong> km de lignes · ` +
+                 `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
+  fiche: { unite: "Linéaire de lignes de bus (km)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Lignes de bus / transports en commun (lignes) en zone inondable : couches s210d_tc_zi_*
+  enjeuxPonctuels: {
+    titre: "Ligne de transport en commun",
+    libelleLegende: "Ligne de bus en zone inondable",
+    couleur: "#94a3b8",
+    lignes: true,                        // tracés linéaires (sans bâtiments 3D)
+    sansBatiments: true,
+    couleurPar: {
+      champ: "operator",
+      titre: "Exploitant",
+      palette: {
+        "Région Nouvelle-Aquitaine": "#2563eb",
+        "Région Nouvelle Aquitaine": "#2563eb",
+        "Aléop": "#2563eb",
+        "Transports Nouvelle-Aquitaine": "#2563eb",
+        "Régie des Transports Poitevins": "#dc2626",
+        "Flixbus": "#16a34a",
+        "SNCF Voyageurs": "#7c3aed",
+        "Voyages GOUJEAU": "#ea580c",
+        "Voyages ROUSSELOT": "#0891b2",
+        "H.M. Voyages": "#db2777",
+        "": "#94a3b8"
+      },
+      legende: [
+        ["#2563eb", "Région / Aléop / TNA"],
+        ["#dc2626", "Régie des Transports Poitevins (Vitalis)"],
+        ["#16a34a", "Flixbus"],
+        ["#7c3aed", "SNCF Voyageurs"],
+        ["#ea580c", "Voyages Goujeau"],
+        ["#0891b2", "Voyages Rousselot"],
+        ["#db2777", "H.M. Voyages"],
+        ["#94a3b8", "Exploitant non renseigné"]
+      ]
+    },
+    popup: (p, ligne) => {
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      return (p.name ? ligne('Ligne', esc(p.name)) : '') +
+             (p.operator ? ligne('Exploitant', esc(p.operator)) : '');
+    }
+  },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s210d_lignes_bus_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      batimentsAleaUrl: "layers/s210d_tc_zi_debce.geojson",
+      classes: CarteOutils.classesSeuils("s210d_lignes_bus_zx_q100", {
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s210d.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210d_lignes_bus_zx_q100.json",
+        options: {
+          titre: "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable",
+          sousTitre: "Linéaire de lignes de bus inondables par commune (crue centennale)",
+          champValeur: "s210d_lignes_bus_zx_q100",
+          unite: "km", pas: 10, minInitial: 0
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s210d_lignes_bus_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      batimentsAleaUrl: "layers/s210d_tc_zi_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s210d_lignes_bus_zx_q101", {
+        seuils: [1, 5, 10, 25],
+        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s210d.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s210d_lignes_bus_zx_q101.json",
+        options: {
+          titre: "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable",
+          sousTitre: "Linéaire de lignes de bus inondables par commune (ruissellement)",
+          champValeur: "s210d_lignes_bus_zx_q101",
+          unite: "km", pas: 10, minInitial: 0
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::::::::::::::::::: {#hidden-content style="display:none;"}
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+L’indicateur cherche à identifier les parties de réseaux de transport urbain situées en zone inondable et qui seraient susceptibles d’être endommagées.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+Le linéaire de voies de transport urbain impacté est calculé à partir des lignes de bus extraites depuis Open Street Map (OSM).\
+Cette extraction s’obtient en filtrant sur le champ « other_tags » contenant la valeur « route » = « bus » ou « tram » à partir de la couche multilinestrings. On intersecte ensuite cette table avec la zone inondable (Zx) pour sélectionner les lignes inondées.\
+Le résultat de l’indicateur est obtenu en agrégeant le linéaire impacté par commune.
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Les lignes de transport urbain extraites de la base de données fournies n’ont pas de données d’altitude. Certaines lignes peuvent couper la zone inondable, et être malgré tout hors d’eau (pont, route en hauteur, etc.).\
+La couche extraite contient 2 lignes par liaison (Aller/Retour). Un filtre a été réalisé pour ne garder qu’une seule ligne par liaison. Par ailleurs, certaines routes peuvent être empruntées par plusieurs liaisons, ce qui a pour conséquence de majorer légèrement cet indicateur.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©OSM - Transports en commun (2026)
+:::
+::::::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s210d_lignes_bus_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s210d.html"), unite = "km", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```
+
+```{r}
+#| echo: false
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#      indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210d_lignes_bus_zx_q100)
+# # # # # # 
+#      write_json(indicateurs_debce, "../layers/data_s210d_lignes_bus_zx_q100.json",
+#                 auto_unbox = TRUE, na = "null")
+# 
+# indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#        st_drop_geometry() %>%
+#        select(nom, s210d_lignes_bus_zx_q101)
+# # # # # # 
+#      write_json(indicateurs_ruissel, "../layers/data_s210d_lignes_bus_zx_q101.json",
+#                 auto_unbox = TRUE, na = "null")
+```
