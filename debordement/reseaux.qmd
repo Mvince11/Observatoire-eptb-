@@ -107,8 +107,7 @@ map = {
 }
 ```
 
-:::: {#hidden-content style="display:none;"}
-
+:::::::: {#hidden-content style="display:none;"}
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
 Nombre de postes de distribution électrique susceptibles d’être endommagés par l’inondation\
 :::
@@ -129,8 +128,7 @@ Les postes de distribution peuvent être protégé de l’eau, en étant par exe
 ©ENEDIS - postes de distribution électrique (2025)\
 ©SRD - postes de distribution électrique (2025)
 :::
-
-::::
+::::::::
 
 ```{r}
 #| include: false
@@ -151,7 +149,6 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
                      geojson = geo, dossier = file.path(racine, "layers"))
 }
 ```
-
 
 ```{r}
 #| echo: false

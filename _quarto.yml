@@ -92,8 +92,8 @@ website:
             text: Établissements sensibles
           - href: debordement/enjeux_susceptibles_dysfonctionner.qmd
             text: Gestion de crise
-          - href: debordement/campings.qmd
-            text: Campings
+          - href: debordement/etablissements_publics.qmd
+            text: Établissements publics
           - href: debordement/monuments.qmd
             text: Patrimoine et monuments
           - href: debordement/reseaux.qmd
