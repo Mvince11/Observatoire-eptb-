@@ -58,7 +58,8 @@ window.INDICATEUR = {
     },
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return (p.nature ? ligne('Nature', esc(p.nature)) : '') +
+      return (p.numero ? ligne('Numéro', esc(p.numero)) : '') +
+             (p.nature ? ligne('Nature', esc(p.nature)) : '') +
              (p.importance ? ligne('Importance', esc(p.importance) + ' (1 = la plus forte, 6 = la plus faible)') : '');
     }
   },
