@@ -1,0 +1,145 @@
+---
+title: "Part de la surface communale inondable (exposition du territoire à l'inondation)"
+lang: fr
+back-to-top-navigation: false
+format:
+  html:
+    page-layout: custom
+    sidebar-width: 0px
+    include-in-header: ../assets/entete-carte.html
+---
+
+```{=html}
+<script>
+window.INDICATEUR = {
+  nom: "Part de la surface communale inondable (exposition du territoire à l'inondation)",
+  donnees: "layers/indicateurs_debce.geojson",
+  batiments: false,                      // pas de couche additive : la géolocalisation des captages n'est pas publique
+  unite: "captages",
+  uniteCourte: "capt.",
+  popupLabel: "Captages AEP<br>en zone inondable",
+  survol: (p, texte) => texte === "1" ? "1 captage AEP" : /^[0-9]/.test(texte) ? `${texte} captages AEP` : "Aucun captage AEP",
+  fiche: { unite: "Nombre de captages", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
+
+  // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
+  modes: {
+    debordement: {
+      champ: "s31g_part_surf_inond_zx_q100",
+      indicateursUrl: "layers/indicateurs_debce.geojson",
+      classes: CarteOutils.classesSeuils("s31g_part_surf_inond_zx_q100", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/debordement_s31g.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31g_part_surf_inond_zx_q100.json",
+        options: {
+          titre: "Part de la surface communale inondable (exposition du territoire à l'inondation)",
+          sousTitre: "Communes exposées à la crue centennale",
+          champValeur: "s31g_part_surf_inond_zx_q100",
+          unite: "captages", pas: 1, minInitial: 1
+        }
+      }
+    },
+    ruissellement: {
+      champ: "s31g_part_surf_inond_zx_q101",
+      indicateursUrl: "layers/indicateurs_ruissel.geojson",
+      classes: CarteOutils.classesSeuils("s31g_part_surf_inond_zx_q101", {
+        seuils: [2, 3, 5],
+        labels: ["1", "2", "3 à 4", "5 et plus"]
+      }),
+      tableauUrl: "tableaux/ruissellement_s31g.html",
+      graphique: {
+        type: "barres",
+        url: "layers/data_s31g_part_surf_inond_zx_q101.json",
+        options: {
+          titre: "Part de la surface communale inondable (exposition du territoire à l'inondation)",
+          sousTitre: "Communes exposées au ruissellement",
+          champValeur: "s31g_part_surf_inond_zx_q101",
+          unite: "captages", pas: 1, minInitial: 1
+        }
+      }
+    }
+  }
+};
+</script>
+```
+
+```{ojs}
+//| echo: false
+//| padding: 0px
+//| expandable: false
+//| fill: true
+
+map = {
+  const container = html`<div class="map-container" id="map"></div>`;
+  yield container;
+  creerCarte(container, window.INDICATEUR);
+}
+```
+
+:::::::: {#hidden-content style="display:none;"}
+::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
+Part de la surface communale inondable (exposition du territoire à l'inondation)\
+:::
+
+::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
+Une première approche de la capacité d’un territoire à «revenir à la normale», c’est-à-dire à un état stable où les fonctions précédentes (habitat, activité, services publics, transports ...) sont restaurées sans être nécessairement identiques, consiste à évaluer la part de la commune directement touchée par la zone inondable.\
+:::
+
+::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
+L’indicateur consiste à rapporter la surface inondable sur la surface totale de la commune.
+:::
+
+::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
+Sans objet\
+:::
+
+::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
+©IGN BD TOPO - Commune (2025)
+:::
+::::::::
+
+```{r}
+#| include: false
+
+# Racine du projet : fonctionne quel que soit le dossier de travail de R
+racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
+if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
+source(file.path(racine, "_tableau.R"))
+lib_ind <- "Part de la surface communale inondable (exposition du territoire à l'inondation)"
+
+for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruissellement", "q101", "indicateurs_ruissel"))) {
+  champ <- paste0("s31g_part_surf_inond_zx_", m[[2]])
+  geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
+  creer_tableau(champ = champ, libelle = lib_ind,
+                fichier = paste0(m[[1]], "_s31g.html"), unite = "nombre", na_libelle = "Aucun",
+                geojson = geo, dossier = file.path(racine, "tableaux"))
+  exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
+                     geojson = geo, dossier = file.path(racine, "layers"))
+}
+```
+
+```{r}
+#| echo: false
+#    library(sf)
+#    library(dplyr)
+#   library(jsonlite)
+#   library(stringi)
+# 
+#  # Charger le GeoJSON
+#       indicateurs_debce <- st_read("../layers/indicateurs_debce.geojson", quiet = TRUE) %>%
+#         st_drop_geometry() %>%
+#         select(nom, s31g_part_surf_inond_zx_q100)
+# # # # # # # 
+#       write_json(indicateurs_debce, "../layers/data_s31g_part_surf_inond_zx_q100.json",
+#                  auto_unbox = TRUE, na = "null")
+# # 
+#  indicateurs_ruissel <- st_read("../layers/indicateurs_ruissel.geojson", quiet = TRUE) %>%
+#         st_drop_geometry() %>%
+#         select(nom, s31g_part_surf_inond_zx_q101)
+# # # # # # # 
+#       write_json(indicateurs_ruissel, "../layers/data_s31g_part_surf_inond_zx_q101.json",
+#                  auto_unbox = TRUE, na = "null")
+```
