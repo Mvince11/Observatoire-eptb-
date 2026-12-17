@@ -178,6 +178,15 @@ website:
             text: Bâtiments agricoles
           - href: ruissellement/surfaces_agricoles.qmd
             text: Surface agricole inondable
+            
+        - text: "Environnement"
+          menu:
+          - href: ruissellement/espaces_naturels.qmd
+            text: Espaces naturels
+          - href: ruissellement/eau_potable.qmd
+            text: Captages AEP
+          - href: ruissellement/surface_communale.qmd
+            text: Surface communale inondable
 
         - text: "Facteurs de ruissellement"
           menu:
