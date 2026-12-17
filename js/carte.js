@@ -2605,6 +2605,60 @@
            Fin Bouton 2D/3D
        ============================================================ */
 
+      /* ============================================================
+         Relief (terrain 3D) : activé avec la vue 3D quand INDICATEUR.relief = true
+         (utile pour comprendre les facteurs de ruissellement : pente, bassins, talwegs).
+         Options : relief (bool), reliefExageration (défaut 1.6), reliefTuiles (URL DEM terrarium).
+         ============================================================ */
+      (function brancherRelief() {
+        if (!CFG.relief) return;
+        const SRC = 'reliefDem';
+        const HILL = 'reliefOmbrage';
+        const tuiles = CFG.reliefTuiles || 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+        let exag = CFG.reliefExageration || 3;   // exagération verticale (réglable par le curseur)
+        let actif = false;
+        // Curseur d'exagération du relief (visible seulement en 3D)
+        const curseur = document.createElement('div');
+        curseur.className = 'relief-curseur';
+        curseur.innerHTML = '<label>Relief ×<b>' + exag + '</b></label><input type="range" min="1" max="8" step="0.5" value="' + exag + '" aria-label="Exagération du relief">';
+        curseur.style.display = 'none';
+        map.getContainer().appendChild(curseur);
+        curseur.querySelector('input').addEventListener('input', e => {
+          exag = +e.target.value;
+          curseur.querySelector('b').textContent = String(exag).replace('.', ',');
+          try { map.setTerrain({ source: SRC, exaggeration: exag }); } catch (_) {}
+        });
+        function appliquer() {
+          const veut = map.getPitch() > 15;
+          if (veut === actif) return;
+          try {
+            if (veut) {
+              if (!map.getSource(SRC)) {
+                map.addSource(SRC, { type: 'raster-dem', tiles: [tuiles], encoding: 'terrarium', tileSize: 256, maxzoom: 15,
+                  attribution: 'Relief : Mapzen / AWS Terrain Tiles' });
+              }
+              if (!map.getLayer(HILL)) {
+                const premier = (map.getStyle().layers || []).find(l => ['fill', 'line', 'fill-extrusion', 'circle'].includes(l.type));
+                map.addLayer({ id: HILL, type: 'hillshade', source: SRC,
+                  paint: { 'hillshade-exaggeration': 0.85, 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': '#1e293b', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#475569' } },
+                  premier ? premier.id : undefined);
+              }
+              map.setLayoutProperty(HILL, 'visibility', 'visible');
+              map.setTerrain({ source: SRC, exaggeration: exag });
+              curseur.style.display = 'flex';
+            } else {
+              map.setTerrain(null);
+              curseur.style.display = 'none';
+              if (map.getLayer(HILL)) map.setLayoutProperty(HILL, 'visibility', 'none');
+            }
+            actif = veut;
+          } catch (e) { console.warn('Relief indisponible :', e); }
+        }
+        map.on('pitchend', appliquer);
+        map.on('moveend', appliquer);
+        appliquer();
+      })();
+
       // Mémorisation de la vue (centre, zoom, inclinaison, rotation, 3D) pour les pages suivantes
       (function memoriserVue() {
         let minuteur = null;
