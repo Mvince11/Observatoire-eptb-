@@ -116,8 +116,8 @@ website:
 
         - text: "Environnement"
           menu:
-          - href: debordement/espaces_naturels.qmd
-            text: Espaces naturels
+          # - href: debordement/espaces_naturels.qmd
+          #   text: Espaces naturels
           - href: debordement/eau_potable.qmd
             text: Captages AEP
           - href: debordement/surface_communale.qmd

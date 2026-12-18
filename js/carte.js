@@ -26,6 +26,11 @@
   ========================================================================== */
   const NULS = ["", "na", "nan", "n/a", "null", "undefined", "non concerné", "non concerne"];
 
+  // Libellé de la classe « secret statistique » (valeurs codées en négatif : -20, -11, -1…) : « Moins de 20 » par défaut
+  function libSecret() {
+    const I = (typeof window !== "undefined" && window.INDICATEUR) || {};
+    return I.secretLibelle || ("Moins de " + (I.secretSeuil || 20));
+  }
   // Nature d'une valeur : na (non concerné) | zero | secret (« 1 à 19 », codé -20 ou texte) | num
   function nature(raw) {
     if (raw === null || raw === undefined) return "na";
@@ -70,7 +75,7 @@
 
     /* Indicateur numérique (couleurs identiques pour tous les indicateurs).
        o = { seuils:[40,110,200,390], labels:[...5 libellés],
-             na:true, secret:true,           // classes « Non concerné » et « 1 à 19 » (sinon comptées avec « Aucun »)
+             na:true, secret:true,           // classes « Non concerné » et « Moins de 20 » (sinon comptées avec « Aucun »)
              libelles:{ na, zero, secret } }  // libellés personnalisés (facultatif) */
     classesSeuils(champ, o) {
       const seuils = o.seuils, v = vNum(champ);
@@ -78,7 +83,7 @@
       const tout = o.couleurs || palette(seuils.length + 1 + (o.secret ? 1 : 0));
       const couleurSecret = o.secret ? tout[0] : null;
       const couleurs = o.secret ? tout.slice(1) : tout;
-      const L = Object.assign({ na: "Non concerné", zero: "Aucun", secret: "1 à 19" }, o.libelles || {});
+      const L = Object.assign({ na: "Non concerné", zero: "Aucun", secret: libSecret() }, o.libelles || {});
       const cl = [];
       const aNA = !!o.na, aSecret = !!o.secret;
 
@@ -134,7 +139,7 @@
 
     // Libellé d'une valeur numérique (popup, bandeau)
     formatSeuils(v, o = {}) {
-      const L = Object.assign({ na: "Non concerné", zero: "Aucun", secret: "1 à 19" }, o);
+      const L = Object.assign({ na: "Non concerné", zero: "Aucun", secret: libSecret() }, o);
       const k = nature(v);
       if (k === "na") return L.na;
       if (k === "zero") return L.zero;
@@ -341,7 +346,7 @@
           const uc = cfgCourante.uniteCourte || CFG.uniteCourte || 'bât.';
           const txtVal = n > 0
             ? `${n.toLocaleString('fr-FR')} ${uc}`
-            : nature(val) === 'secret' ? `1 à 19 ${uc}` : `Aucun ${uc} exposé`;
+            : nature(val) === 'secret' ? `${libSecret()} ${uc}` : `Aucun ${uc} exposé`;
           titreSwatch.style.background = couleurPourValeur(val);
           titreLiveText.innerHTML = `<strong>${props.nom || 'Commune'}</strong> · ${txtVal}`;
         }
@@ -918,7 +923,7 @@
             </div>
             <div class="legend-CollapseBody">
               ${ligne('legend-ponctuel-ligne', E.couleurPar ? 'transparent' : (E.couleur || '#1e3a8a'), E.libelleLegende || E.titre, '')}
-              ${E.toutesUrl && !E.couleurPar ? ligne('legend-toutes', E.toutesCouleur || '#94a3b8', E.toutesLegende || 'Autres éléments recensés', '') : ''}
+              ${E.toutesUrl && (!E.couleurPar || E.toutesGris) ? ligne('legend-toutes', E.toutesCouleur || '#94a3b8', E.toutesLegende || 'Autres éléments recensés', '') : ''}
               ${E.couleurPar ? `
               <div class="legend-hint" style="margin:6px 0 2px;font-size:12px;font-weight:600">${E.couleurPar.titre || 'Catégories'}</div>
               <div class="legend-categories" style="display:grid;max-height:112px;overflow-y:auto;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:11.5px">
@@ -1208,7 +1213,8 @@
               paint: {
                 'fill-extrusion-color': ['case',
                   ['boolean', ['feature-state', 'hover'], false], '#facc15',   // bâtiment survolé
-                  ['match', ['get', 'usage1'], ...COULEURS_USAGE.flat(), '#64748b']
+                  CFG.batimentsCouleurImpactes                                   // option : bâtiments impactés d'une couleur unique (ex. rouge)
+                    || ['match', ['get', 'usage1'], ...COULEURS_USAGE.flat(), '#64748b']
                 ],
                 'fill-extrusion-height': hauteurAnimee(HAUTEUR_BATI),
                 'fill-extrusion-base': 0,
@@ -1397,7 +1403,7 @@
             map.addLayer({
               id: 'enjeuxToutesLayer', type: 'fill', source: 'enjeuxToutes', ...(vect ? { 'source-layer': PTS.toutesSourceLayer } : {}), layout: { visibility: 'none' },
               paint: {
-                'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', couleurElements(PTS.toutesCouleur || '#94a3b8')],
+                'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#facc15', PTS.toutesGris ? (PTS.toutesCouleur || '#94a3b8') : couleurElements(PTS.toutesCouleur || '#94a3b8')],
                 'fill-opacity': PTS.opaciteToutes != null ? PTS.opaciteToutes : (PTS.couleurPar ? 0.6 : 0.85), 'fill-outline-color': '#ffffff'
               }
             });
