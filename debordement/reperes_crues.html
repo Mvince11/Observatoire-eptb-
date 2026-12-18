@@ -1315,7 +1315,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1563,10 +1563,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1660,22 +1656,20 @@ window.INDICATEUR = {
   popupLabel: "Repères de crues<br>par commune",
   survol: (p, texte) => texte === "1" ? "1 repère de crue" : /^[0-9]/.test(texte) ? `${texte} repères de crues` : "Aucun repère de crue",
   fiche: { unite: "Nombre de repères", zones: { debordement: "Zone inondable de débordement" } },
-  // Repères de crues (VIGICRUES) affichés en points (couche s113b_reperes_crues)
+  // Repères de crues affichés en points (couche s113b_reperes_crues)
   enjeuxPonctuels: {
     titre: "Repère de crue",
     libelleLegende: "Repère de crue",
     couleur: "#1e3a8a",
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const date = [p['jour'], p['mois'], p['année']].filter(v => v !== null && v !== undefined && v !== '').join('/');
-      const alt = p["altitude calculée de l'eau (nivellement le plus récent)"];
+      // Un site d'implantation peut porter plusieurs repères (dates et natures différentes) :
+      // la fenêtre ne donne donc que le lieu, la commune, le cours d'eau et le lien vers la fiche du site.
+      const lien = p.url_site || p.url;
       return (p.description ? ligne('Lieu', esc(p.description)) : '') +
              (p.commune ? ligne('Commune', esc(p.commune)) : '') +
              (p.hydrographies ? ligne("Cours d'eau", esc(p.hydrographies)) : '') +
-             (date ? ligne('Date de la crue', esc(date)) : '') +
-             (p['nature du repère'] ? ligne('Nature', esc(p['nature du repère'])) : '') +
-             (alt !== null && alt !== undefined && alt !== '' ? ligne("Altitude de l'eau", esc(alt) + ' m NGF') : '') +
-             (p.url && /^https?:\/\//.test(p.url) ? ligne('Fiche', `<a href="${esc(p.url)}" target="_blank" rel="noopener">VIGICRUES</a>`) : '');
+             (lien && /^https?:\/\//.test(lien) ? ligne('Fiche', `<a href="${esc(lien)}" target="_blank" rel="noopener">REPERE DE CRUE</a>`) : '');
     }
   },
 
@@ -1686,8 +1680,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s113b_reperes_crues.geojson",
       classes: CarteOutils.classesSeuils("s113b_reperes_crues", {
-        seuils: [3, 9, 21, 34],
-        labels: ["1 à 2", "3 à 8", "9 à 20", "21 à 33", "34 et plus"]
+        seuils: [5, 15, 30],
+        labels: ["1 à 4", "5 à 14", "15 à 29", "30 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s113b.html",
       graphique: {
@@ -1705,11 +1699,11 @@ window.INDICATEUR = {
 };
 </script>
 <div class="cell" data-padding="0px" data-expandable="false" data-fill="true">
-<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="73" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 72;"><span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="71" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 70;"><span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
