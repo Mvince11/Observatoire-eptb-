@@ -14,11 +14,12 @@ format:
 window.INDICATEUR = {
   nom: "Nombre d’emplois exposés à l’inondation",
   donnees: "layers/indicateurs_debce.geojson",
+  secretLibelle: "Moins de 11",                 // valeurs masquées (codées en négatif dans les données)
   batiments: true,                       // bâtiments 3D : les bâtiments d'activité en zone inondable sont colorés
   unite: "emplois",
   uniteCourte: "emplois",
   popupLabel: "Emplois exposés<br>à l’inondation",
-  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
+  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : /^Moins de/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
   fiche: { unite: "Nombre d'emplois", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
@@ -28,8 +29,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s36a_bat_act_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s36a_employes_zx_q100", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [50, 200, 1000],
+        labels: ["11 à 49", "50 à 199", "200 à 999", "1 000 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/debordement_s36a.html",
       graphique: {
@@ -48,8 +51,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s36a_bat_act_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s36a_employes_zx_q101", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [50, 200, 1000],
+        labels: ["11 à 49", "50 à 199", "200 à 999", "1 000 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/ruissellement_s36a.html",
       graphique: {
@@ -118,7 +123,7 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
   champ <- paste0("s36a_employes_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s36a.html"), unite = "nombre", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s36a.html"), unite = "nombre", na_libelle = "Aucun", secret = 11,
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))

@@ -44,7 +44,7 @@ website:
           - href: debordement/habitants_zones_inondables.qmd
             text: Résidents exposés
           - href: debordement/batiments_plain_pied.qmd
-            text: Bâtiments plain-pied
+            text: Bâtiments plain-pied fortement inondable
           - href: debordement/reperes_crues.qmd
             text: Repères de crues
           # - href: debordement/personnes_agees.qmd
@@ -181,8 +181,8 @@ website:
             
         - text: "Environnement"
           menu:
-          - href: ruissellement/espaces_naturels.qmd
-            text: Espaces naturels
+          # - href: ruissellement/espaces_naturels.qmd
+          #   text: Espaces naturels
           - href: ruissellement/eau_potable.qmd
             text: Captages AEP
           - href: ruissellement/surface_communale.qmd

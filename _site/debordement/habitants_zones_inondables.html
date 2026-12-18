@@ -1315,7 +1315,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1563,10 +1563,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1668,8 +1664,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s31a_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q100", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        seuils: [100, 1000],
+        labels: ["20 à 99", "100 à 999", "1000 et plus"],
         secret: true
       }),
       tableauUrl: "tableaux/debordement_s31a.html",
@@ -1677,7 +1673,7 @@ window.INDICATEUR = {
         type: "barres",
         url: "layers/data_s31a_pop_hab_zx_q100.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre de résidents exposés à l'inondation",
           sousTitre: "Communes exposées à la crue centennale",
           champValeur: "s31a_pop_hab_zx_q100",
           unite: "habitants", pas: 10, seuilInitial: 50
@@ -1689,8 +1685,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s31a_bat_hab_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q101", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        seuils: [100, 1000],
+        labels: ["20 à 99", "100 à 999", "1000 et plus"],
         secret: true
       }),
       tableauUrl: "tableaux/ruissellement_s31a.html",
@@ -1698,7 +1694,7 @@ window.INDICATEUR = {
         type: "barres",
         url: "layers/data_s31a_pop_hab_zx_q101.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre de résidents exposés à l'inondation",
           sousTitre: "Communes exposées au ruissellement",
           champValeur: "s31a_pop_hab_zx_q101",
           unite: "habitants", pas: 10, seuilInitial: 50
@@ -1733,7 +1729,7 @@ Intitulé
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
-<p>Nombre et proportion de résidents exposés à l’inondation<br>
+<p>Nombre de résidents exposés à l’inondation<br>
 </p>
 </div>
 </div>
@@ -1767,7 +1763,7 @@ Modalité de calcul
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Le nombre total de personnes (habitants) est calculé en zone inondable et on la rapporte à la population totale (recensement INSEE). Deux indicateurs sont produits : le nombre total et la proportion par rapport à la population totale par commune.<br>
+<p>Le nombre total de personnes (habitants) est calculé en zone inondable, puis agrégé à la commune.<br>
 </p>
 </div>
 </div>

@@ -82,9 +82,9 @@ Les points de la base GeoSIREN ont différents niveaux de précision, qui vont d
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
-©INSEE GeoSIREN (2026)\
+©INSEE GeoSIREN (2025)\
 ©INRAE - Courbes de dommage AMC (2023)\
-©IGN BD TOPO - Bâtiments (2026)\
+©IGN BD TOPO - Bâtiments (2025)\
 ©CEREMA Fichiers fonciers (2025)
 :::
 

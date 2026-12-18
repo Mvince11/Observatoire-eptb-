@@ -20,22 +20,20 @@ window.INDICATEUR = {
   popupLabel: "Repères de crues<br>par commune",
   survol: (p, texte) => texte === "1" ? "1 repère de crue" : /^[0-9]/.test(texte) ? `${texte} repères de crues` : "Aucun repère de crue",
   fiche: { unite: "Nombre de repères", zones: { debordement: "Zone inondable de débordement" } },
-  // Repères de crues (VIGICRUES) affichés en points (couche s113b_reperes_crues)
+  // Repères de crues affichés en points (couche s113b_reperes_crues)
   enjeuxPonctuels: {
     titre: "Repère de crue",
     libelleLegende: "Repère de crue",
     couleur: "#1e3a8a",
     popup: (p, ligne) => {
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const date = [p['jour'], p['mois'], p['année']].filter(v => v !== null && v !== undefined && v !== '').join('/');
-      const alt = p["altitude calculée de l'eau (nivellement le plus récent)"];
+      // Un site d'implantation peut porter plusieurs repères (dates et natures différentes) :
+      // la fenêtre ne donne donc que le lieu, la commune, le cours d'eau et le lien vers la fiche du site.
+      const lien = p.url_site || p.url;
       return (p.description ? ligne('Lieu', esc(p.description)) : '') +
              (p.commune ? ligne('Commune', esc(p.commune)) : '') +
              (p.hydrographies ? ligne("Cours d'eau", esc(p.hydrographies)) : '') +
-             (date ? ligne('Date de la crue', esc(date)) : '') +
-             (p['nature du repère'] ? ligne('Nature', esc(p['nature du repère'])) : '') +
-             (alt !== null && alt !== undefined && alt !== '' ? ligne("Altitude de l'eau", esc(alt) + ' m NGF') : '') +
-             (p.url && /^https?:\/\//.test(p.url) ? ligne('Fiche', `<a href="${esc(p.url)}" target="_blank" rel="noopener">VIGICRUES</a>`) : '');
+             (lien && /^https?:\/\//.test(lien) ? ligne('Fiche', `<a href="${esc(lien)}" target="_blank" rel="noopener">REPERE DE CRUE</a>`) : '');
     }
   },
 
@@ -46,8 +44,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s113b_reperes_crues.geojson",
       classes: CarteOutils.classesSeuils("s113b_reperes_crues", {
-        seuils: [3, 9, 21, 34],
-        labels: ["1 à 2", "3 à 8", "9 à 20", "21 à 33", "34 et plus"]
+        seuils: [5, 15, 30],
+        labels: ["1 à 4", "5 à 14", "15 à 29", "30 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s113b.html",
       graphique: {

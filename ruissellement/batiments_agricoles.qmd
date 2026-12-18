@@ -41,8 +41,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s26d_bati_agri_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s26d_bati_agri_zx_q100", {
-        seuils: [2, 3, 5, 8],
-        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s26d.html",
       graphique: {
@@ -61,8 +61,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s26d_bati_agri_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s26d_bati_agri_zx_q101", {
-        seuils: [2, 3, 5, 8],
-        labels: ["1", "2", "3 à 4", "5 à 7", "8 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s26d.html",
       graphique: {

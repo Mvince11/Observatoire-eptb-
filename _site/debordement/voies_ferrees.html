@@ -1299,7 +1299,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1547,10 +1547,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1685,8 +1681,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s210c_voies_ferrees_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s210c_voies_ferrees_inondees_zx_q100", {
-        seuils: [100, 500, 1000, 5000],
-        labels: ["Moins de 100 m", "100 à moins de 500 m", "500 m à moins de 1 km", "1 à moins de 5 km", "5 km et plus"]
+        seuils: [500],
+        labels: ["Moins de 500 m", "500 m et plus"]
       }),
       tableauUrl: "tableaux/debordement_s210c.html",
       graphique: {
@@ -1705,8 +1701,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s210c_voies_ferrees_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s210c_voies_ferrees_inondees_zx_q101", {
-        seuils: [100, 500, 1000, 5000],
-        labels: ["Moins de 100 m", "100 à moins de 500 m", "500 m à moins de 1 km", "1 à moins de 5 km", "5 km et plus"]
+        seuils: [500],
+        labels: ["Moins de 500 m", "500 m et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s210c.html",
       graphique: {

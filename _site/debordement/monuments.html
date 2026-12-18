@@ -1299,7 +1299,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1547,10 +1547,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1666,8 +1662,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s24a_monuments_histo_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s24a_monuments_zx_q100", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s24a.html",
       graphique: {
@@ -1686,8 +1682,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s24a_monuments_histo_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s24a_monuments_zx_q101", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s24a.html",
       graphique: {

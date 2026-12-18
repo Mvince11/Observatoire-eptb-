@@ -46,8 +46,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s25b_install_pollu_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s25b_polluant_zx_q100", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [2],
+        labels: ["1", "2"]
       }),
       tableauUrl: "tableaux/debordement_s25b.html",
       graphique: {
@@ -66,8 +66,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s25b_install_pollu_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s25b_polluant_zx_q101", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [2],
+        labels: ["1", "2"]
       }),
       tableauUrl: "tableaux/ruissellement_s25b.html",
       graphique: {

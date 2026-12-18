@@ -14,7 +14,8 @@ format:
 window.INDICATEUR = {
   nom: "Nombre d'établissements sensibles en zone inondable",
   donnees: "layers/indicateurs_debce.geojson",
-  batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
+  batiments: true,
+  batimentsCouleurImpactes: "#dc2626",   // bâtiments impactés en rouge (mieux visibles que la légende BD TOPO)                       // bâtiments 3D : ceux en zone inondable sont colorés
   unite: "établissements",
   uniteCourte: "étab.",
   popupLabel: "Établissements sensibles<br>en zone inondable",
@@ -36,8 +37,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s14a_bat_sens_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s14a_etab_sens_zx_q100", {
-        seuils: [2, 3, 9],
-        labels: ["1", "2", "3 à 8", "9 et plus"]
+        seuils: [4, 9],
+        labels: ["1 à 3", "4 à 8", "9 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s14a.html",
       graphique: {
@@ -56,8 +57,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s14a_bat_sens_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s14a_etab_sens_zx_q101", {
-        seuils: [2, 3, 9],
-        labels: ["1", "2", "3 à 8", "9 et plus"]
+        seuils: [4, 9],
+        labels: ["1 à 3", "4 à 8", "9 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s14a.html",
       graphique: {
@@ -112,7 +113,7 @@ Le code NAF dans la base GeoSIREN n'est pas toujours bien ou mal renseigné. Cec
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données sources" collapse="true"}
-©IGN BD TOPO - Bâtiments (2026)\
+©IGN BD TOPO - Bâtiments (2025)\
 ©SANTE FINESS (2026)\
 ©SANTE Base SAE (2026)\
 ©EDUCATION Etablissements scolaires (2024)

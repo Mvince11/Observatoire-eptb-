@@ -14,11 +14,12 @@ format:
 window.INDICATEUR = {
   nom: "Nombre de logements inondés",
   donnees: "layers/indicateurs_debce.geojson",
+  secretLibelle: "Moins de 11",                 // valeurs masquées (codées en négatif dans les données)
   batiments: true,                       // bâtiments 3D : ceux en zone inondable sont colorés
   unite: "logements",
   uniteCourte: "logt.",
   popupLabel: "Logements inondés",
-  survol: (p, texte) => texte === "1" ? "1 logement inondé" : /^[0-9]/.test(texte) ? `${texte} logements inondés` : "Aucun logement inondé",
+  survol: (p, texte) => texte === "1" ? "1 logement inondé" : /^[0-9]/.test(texte) ? `${texte} logements inondés` : /^Moins de/.test(texte) ? `${texte} logements inondés` : "Aucun logement inondé",
   fiche: { unite: "Nombre de logements", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
@@ -28,8 +29,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s32d_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q100", {
-        seuils: [5, 15, 50, 150],
-        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
+        seuils: [15, 50, 150],
+        labels: ["11 à 14", "15 à 49", "50 à 149", "150 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/debordement_s32d.html",
       graphique: {
@@ -48,8 +51,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s32d_bat_hab_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s32d_nb_logt_zx_q101", {
-        seuils: [5, 15, 50, 150],
-        labels: ["1 à 4", "5 à 14", "15 à 49", "50 à 149", "150 et plus"]
+        seuils: [15, 50, 150],
+        labels: ["11 à 14", "15 à 49", "50 à 149", "150 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/ruissellement_s32d.html",
       graphique: {
@@ -117,11 +122,11 @@ source(file.path(racine, "_tableau.R"))
 lib_ind <- "Nombre de logements inondés"
 
 creer_tableau(champ = "s32d_nb_logt_zx_q100", libelle = lib_ind,
-              fichier = "debordement_s32d.html", unite = "logements", na_libelle = "Aucun",
+              fichier = "debordement_s32d.html", unite = "logements", na_libelle = "Aucun", secret = 11,
               geojson = file.path(racine, "layers/indicateurs_debce.geojson"),
               dossier = file.path(racine, "tableaux"))
 creer_tableau(champ = "s32d_nb_logt_zx_q101", libelle = lib_ind,
-              fichier = "ruissellement_s32d.html", unite = "logements", na_libelle = "Aucun",
+              fichier = "ruissellement_s32d.html", unite = "logements", na_libelle = "Aucun", secret = 11,
               geojson = file.path(racine, "layers/indicateurs_ruissel.geojson"),
               dossier = file.path(racine, "tableaux"))
 

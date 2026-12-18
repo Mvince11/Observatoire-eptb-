@@ -14,11 +14,12 @@ format:
 window.INDICATEUR = {
   nom: "Linéaire de circuit des réseaux de transport urbain (bus urbain) et de bus de transport départemental intercepté par la zone inondable",
   donnees: "layers/indicateurs_debce.geojson",
+  secretLibelle: "Moins de 1 km",                 // valeurs masquées (codées en négatif dans les données)
   batiments: true,
   unite: "km",
   uniteCourte: "km",
   popupLabel: "Lignes de bus en zone inondable",
-  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de lignes de bus inondables` : "Aucune ligne de bus inondable",
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} km de lignes de bus inondables` : /^Moins de/.test(texte) ? `${texte} de lignes de bus inondables` : "Aucune ligne de bus inondable",
   resume: (s) => `<strong>${Math.round(s.total).toLocaleString('fr-FR')}</strong> km de lignes · ` +
                  `<strong>${s.communesExposees}</strong>/${s.totalCommunes} com. concernées`,
   fiche: { unite: "Linéaire de lignes de bus (km)", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
@@ -71,8 +72,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s210d_tc_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s210d_lignes_bus_zx_q100", {
-        seuils: [1, 5, 10, 25],
-        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+        seuils: [5, 10, 25],
+        labels: ["1 à 4,999 km", "5 à 9,999 km", "10 à 24,999 km", "25 km et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 1 km" }
       }),
       tableauUrl: "tableaux/debordement_s210d.html",
       graphique: {
@@ -91,8 +94,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s210d_tc_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s210d_lignes_bus_zx_q101", {
-        seuils: [1, 5, 10, 25],
-        labels: ["Moins de 1 km", "1 à moins de 5 km", "5 à moins de 10 km", "10 à moins de 25 km", "25 km et plus"]
+        seuils: [5, 10, 25],
+        labels: ["1 à 4,999 km", "5 à 9,999 km", "10 à 24,999 km", "25 km et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 1 km" }
       }),
       tableauUrl: "tableaux/ruissellement_s210d.html",
       graphique: {
@@ -162,7 +167,7 @@ for (m in list(list("debordement", "q100", "indicateurs_debce"), list("ruisselle
   champ <- paste0("s210d_lignes_bus_zx_", m[[2]])
   geo <- file.path(racine, paste0("layers/", m[[3]], ".geojson"))
   creer_tableau(champ = champ, libelle = lib_ind,
-                fichier = paste0(m[[1]], "_s210d.html"), unite = "km", na_libelle = "Aucun",
+                fichier = paste0(m[[1]], "_s210d.html"), unite = "km", na_libelle = "Aucun", secret = 1,
                 geojson = geo, dossier = file.path(racine, "tableaux"))
   exporter_graphique(champ = champ, fichier = paste0("data_", champ, ".json"),
                      geojson = geo, dossier = file.path(racine, "layers"))

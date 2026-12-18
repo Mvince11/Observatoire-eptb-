@@ -1299,7 +1299,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1547,10 +1547,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1638,11 +1634,12 @@ if (document.readyState === "loading") {
 window.INDICATEUR = {
   nom: "Nombre d’emplois exposés à l’inondation",
   donnees: "layers/indicateurs_debce.geojson",
+  secretLibelle: "Moins de 11",                 // valeurs masquées (codées en négatif dans les données)
   batiments: true,                       // bâtiments 3D : les bâtiments d'activité en zone inondable sont colorés
   unite: "emplois",
   uniteCourte: "emplois",
   popupLabel: "Emplois exposés<br>à l’inondation",
-  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
+  survol: (p, texte) => texte === "1" ? "1 emploi" : /^[0-9]/.test(texte) ? `${texte} emplois` : /^Moins de/.test(texte) ? `${texte} emplois` : "Aucun emploi exposé",
   fiche: { unite: "Nombre d'emplois", zones: { debordement: "Zone inondable de débordement", ruissellement: "Axes de ruissellement" } },
 
   // Les deux aléas : le switch Débordement / Ruissellement bascule la carte sans changer de page
@@ -1652,8 +1649,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s36a_bat_act_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s36a_employes_zx_q100", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [50, 200, 1000],
+        labels: ["11 à 49", "50 à 199", "200 à 999", "1 000 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/debordement_s36a.html",
       graphique: {
@@ -1672,8 +1671,10 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s36a_bat_act_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s36a_employes_zx_q101", {
-        seuils: [10, 50, 200, 1000],
-        labels: ["1 à 9", "10 à 49", "50 à 199", "200 à 999", "1 000 et plus"]
+        seuils: [50, 200, 1000],
+        labels: ["11 à 49", "50 à 199", "200 à 999", "1 000 et plus"],
+        secret: true,
+        libelles: { secret: "Moins de 11" }
       }),
       tableauUrl: "tableaux/ruissellement_s36a.html",
       graphique: {
@@ -1691,11 +1692,11 @@ window.INDICATEUR = {
 };
 </script>
 <div class="cell" data-padding="0px" data-expandable="false" data-fill="true">
-<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="75" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 74;"><span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
-<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="80" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 79;"><span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>map <span class="op">=</span> {</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> container <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="map-container" id="map"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>  <span class="kw">yield</span> container<span class="op">;</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">creerCarte</span>(container<span class="op">,</span> <span class="bu">window</span><span class="op">.</span><span class="at">INDICATEUR</span>)<span class="op">;</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 

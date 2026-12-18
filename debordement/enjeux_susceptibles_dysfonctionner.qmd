@@ -69,8 +69,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s114e_enjeux_crise_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s114e_gestion_crise_zx_q100", {
-        seuils: [2, 3, 4],
-        labels: ["1", "2", "3", "4 et plus"]
+        seuils: [2],
+        labels: ["1", "2"]
       }),
       tableauUrl: "tableaux/debordement_s114e.html",
       graphique: {
@@ -89,8 +89,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s114e_enjeux_crise_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s114e_gestion_crise_zx_q101", {
-        seuils: [2, 3, 4],
-        labels: ["1", "2", "3", "4 et plus"]
+        seuils: [2],
+        labels: ["1", "2"]
       }),
       tableauUrl: "tableaux/ruissellement_s114e.html",
       graphique: {

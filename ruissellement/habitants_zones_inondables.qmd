@@ -28,8 +28,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s31a_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q100", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        seuils: [100, 1000],
+        labels: ["20 à 99", "100 à 999", "1000 et plus"],
         secret: true
       }),
       tableauUrl: "tableaux/debordement_s31a.html",
@@ -37,7 +37,7 @@ window.INDICATEUR = {
         type: "barres",
         url: "layers/data_s31a_pop_hab_zx_q100.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre de résidents exposés à l'inondation",
           sousTitre: "Communes exposées à la crue centennale",
           champValeur: "s31a_pop_hab_zx_q100",
           unite: "habitants", pas: 10, seuilInitial: 50
@@ -49,8 +49,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s31a_bat_hab_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s31a_pop_hab_zx_q101", {
-        seuils: [99, 1227],
-        labels: ["20 à 98", "99 à 1226", "1227 et plus"],
+        seuils: [100, 1000],
+        labels: ["20 à 99", "100 à 999", "1000 et plus"],
         secret: true
       }),
       tableauUrl: "tableaux/ruissellement_s31a.html",
@@ -58,7 +58,7 @@ window.INDICATEUR = {
         type: "barres",
         url: "layers/data_s31a_pop_hab_zx_q101.json",
         options: {
-          titre: "Nombre et proportion de résidents exposés à l'inondation",
+          titre: "Nombre de résidents exposés à l'inondation",
           sousTitre: "Communes exposées au ruissellement",
           champValeur: "s31a_pop_hab_zx_q101",
           unite: "habitants", pas: 10, seuilInitial: 50
@@ -86,7 +86,7 @@ map = {
 :::: {#hidden-content style="display:none;"}
 
 ::: {.callout-warning .info_indicateur title="Intitulé" collapse="false"}
-Nombre et proportion de résidents exposés à l'inondation\
+Nombre de résidents exposés à l'inondation\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-description title="Description" collapse="true"}
@@ -94,7 +94,7 @@ Une première approche de la capacité d’un territoire à «revenir à la norm
 :::
 
 ::: {.callout-warning .info_indicateur .ind-calcul title="Modalité de calcul" collapse="true"}
-Le nombre total de personnes (habitants) est calculé en zone inondable et on la rapporte à la population totale (recensement INSEE). Deux indicateurs sont produits : le nombre total et la proportion par rapport à la population totale par commune.\
+Le nombre total de personnes (habitants) est calculé en zone inondable, puis agrégé à la commune.\
 :::
 
 ::: {.callout-warning .info_indicateur .ind-vigilance title="Point de vigilance" collapse="true"}
@@ -115,7 +115,7 @@ La nature des bâtiments est issue de la sémantique présente dans la base des 
 racine <- Sys.getenv("QUARTO_PROJECT_DIR", unset = "")
 if (racine == "") racine <- if (file.exists("_tableau.R")) "." else ".."
 source(file.path(racine, "_tableau.R"))
-lib_ind <- "Nombre et proportion de résidents exposés à l'inondation"
+lib_ind <- "Nombre de résidents exposés à l'inondation"
 
 creer_tableau(champ = "s31a_pop_hab_zx_q100", libelle = lib_ind,
               fichier = "debordement_s31a.html", unite = "habitants", na_libelle = "Aucun",

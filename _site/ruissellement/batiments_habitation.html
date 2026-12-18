@@ -1315,7 +1315,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1563,10 +1563,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1668,7 +1664,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s31h_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s31h_logt_inond_zx_q100", {
-        seuils: [40, 110, 200, 390], labels: ["1 à 39", "40 à 109", "110 à 199", "200 à 389", "390 et plus"]
+        seuils: [40, 100, 200], labels: ["1 à 39", "40 à 99", "100 à 199", "200 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s31h.html",
       graphique: {
@@ -1796,7 +1792,7 @@ Données source
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>© IGN BD TOPO — Bâtiments (2026)<br>
+<p>© IGN BD TOPO — Bâtiments (2025)<br>
 © CEREMA Fichiers fonciers (2025)</p>
 </div>
 </div>

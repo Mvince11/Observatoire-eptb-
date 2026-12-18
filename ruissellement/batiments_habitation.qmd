@@ -28,7 +28,7 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s31h_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s31h_logt_inond_zx_q100", {
-        seuils: [40, 110, 200, 390], labels: ["1 à 39", "40 à 109", "110 à 199", "200 à 389", "390 et plus"]
+        seuils: [40, 100, 200], labels: ["1 à 39", "40 à 99", "100 à 199", "200 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s31h.html",
       graphique: {
@@ -98,7 +98,7 @@ La nature des bâtiments est issue de la sémantique présente dans la base des 
 :::
 
 ::: {.callout-warning .info_indicateur .ind-sources title="Données source" collapse="true"}
-© IGN BD TOPO — Bâtiments (2026)\
+© IGN BD TOPO — Bâtiments (2025)\
 © CEREMA Fichiers fonciers (2025)
 :::
 

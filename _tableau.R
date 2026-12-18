@@ -10,7 +10,7 @@ exporter_graphique <- function(champ, fichier,
 }
 
 
-creer_tableau <- function(champ, libelle, fichier, unite = "personnes", na_libelle = "Non concerné",
+creer_tableau <- function(champ, libelle, fichier, unite = "personnes", na_libelle = "Non concerné", secret = 20,
                           geojson = "../layers/indicateurs_debce.geojson",
                           dossier = "../tableaux") {
   library(sf); library(dplyr); library(reactable); library(htmlwidgets)
@@ -33,7 +33,7 @@ creer_tableau <- function(champ, libelle, fichier, unite = "personnes", na_libel
     cell = function(value) {
       if (is.na(value))    na_libelle
       else if (value == 0) "Aucun"
-      else if (value < 0)  paste("- de 20", unite)
+      else if (value < 0)  trimws(paste("Moins de", secret, if (unite %in% c("nombre", "")) "" else unite))
       else format(value, big.mark = " ", scientific = FALSE)
     }
   )

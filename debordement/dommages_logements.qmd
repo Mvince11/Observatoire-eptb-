@@ -30,8 +30,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s22a_bat_hab_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s22a_dom_logt_zq_q100", {
-        seuils: [264523, 1011092, 2803222, 5709022],
-        labels: ["1 à 264 522 €", "264 523 à 1 011 091 €", "1 011 092 à 2 803 221 €", "2 803 222 à 5 709 021 €", "5 709 022 € et plus"]
+        seuils: [250000, 1000000, 3000000, 6000000],
+        labels: ["1 à 249 999 €", "250 000 à 999 999 €", "1 000 000 à 2 999 999 €", "3 000 000 à 5 999 999 €", "6 000 000 € et plus"]
       }),
       tableauUrl: "tableaux/debordement_s22a.html",
       graphique: {

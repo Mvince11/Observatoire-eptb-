@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Bâtiments de plain-pied – Observatoire de la vulnérabilité aux inondations Vienne - Clain</title>
+<title>Bâtiments plain-pied fortement inondables – Observatoire de la vulnérabilité aux inondations Vienne - Clain</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -1315,7 +1315,7 @@ if (document.readyState === "loading") {
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/batiments_plain_pied.html">
- <span class="dropdown-text">Bâtiments plain-pied</span></a>
+ <span class="dropdown-text">Bâtiments plain-pied fortement inondable</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../debordement/reperes_crues.html">
@@ -1563,10 +1563,6 @@ if (document.readyState === "loading") {
     </a>
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-environnement-1">    
         <li>
-    <a class="dropdown-item" href="../ruissellement/espaces_naturels.qmd">
- <span class="dropdown-text">Espaces naturels</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../ruissellement/eau_potable.html">
  <span class="dropdown-text">Captages AEP</span></a>
   </li>  
@@ -1633,7 +1629,7 @@ if (document.readyState === "loading") {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Bâtiments de plain-pied</h1>
+<h1 class="title">Bâtiments plain-pied fortement inondables</h1>
 </div>
 
 
@@ -1652,13 +1648,13 @@ if (document.readyState === "loading") {
 
 <script>
 window.INDICATEUR = {
-  nom: "Nombre de personnes occupant des bâtiments de plain-pied fortement inondables",
+  nom: "Bâtiments plain-pied fortement inondables",
   donnees: "layers/indicateurs_debce.geojson",
   batiments: true,                       // bâtiments 3D : ceux de plain-pied en zone fortement inondable sont colorés
   unite: "personnes",
   uniteCourte: "pers.",
   popupLabel: "Personnes en bâtiment<br>de plain-pied inondable",
-  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} personnes en bâtiment de plain-pied` : (texte === "1 à 19" ? "1 à 19 personnes en bâtiment de plain-pied" : "Aucune personne concernée"),
+  survol: (p, texte) => /^[0-9]/.test(texte) ? `${texte} personnes en bâtiment de plain-pied` : (/^Moins de/.test(texte) ? `${texte} personnes en bâtiment de plain-pied` : "Aucune personne concernée"),
   fiche: { unite: "Nombre de personnes", zones: { debordement: "Zone d'aléa supérieur à 1 m" } },
 
   // Seul l'aléa débordement existe : le switch Débordement / Ruissellement est grisé
@@ -1667,13 +1663,13 @@ window.INDICATEUR = {
       champ: "s12a_pop_bat_pp_zd_q100",
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s12a_bat_pp_zi_fort_debce.geojson",
-      // Les données ne comportent que « Aucun » (0 ou non concerné) et « 1 à 19 » (secret statistique)
+      // Les données ne comportent que « Aucun » (0 ou non concerné) et « Moins de 20 » (secret statistique)
       classes: CarteOutils.classesSeuils("s12a_pop_bat_pp_zd_q100", {
         seuils: [], labels: [], secret: true
       }),
       resume: (s) => `<strong>${s.communesExposees}</strong>/${s.totalCommunes} communes concernées (moins de 20 personnes chacune)`,
       tableauUrl: "tableaux/debordement_s12a.html",
-      // Toutes les valeurs sont « 1 à 19 » ou « Aucun » : un graphique en barres par seuil n'aurait pas de sens,
+      // Toutes les valeurs sont « Moins de 20 » ou « Aucun » : un graphique en barres par seuil n'aurait pas de sens,
       // on représente donc la répartition des communes par catégorie
       graphique: {
         type: "categories",
@@ -1685,7 +1681,7 @@ window.INDICATEUR = {
           unite: "communes",
           inclureNA: true,
           categories: [
-            { valeur: -20, valeurs: [-20], label: "1 à 19 personnes", couleur: "#fbbf77" },
+            { valeur: -20, valeurs: [-20], label: "Moins de 20 personnes", couleur: "#fbbf77" },
             { valeur: 0, valeurs: [0, null], label: "Aucun", couleur: "#cbd5e1" }
           ]
         }
@@ -1719,7 +1715,7 @@ Intitulé
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
-<p>Nombre de personnes occupant des bâtiments de plain-pied fortement inondables<br>
+<p>Bâtiments plain-pied fortement inondables<br>
 </p>
 </div>
 </div>
@@ -1753,7 +1749,8 @@ Modalité de calcul
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>On sélectionne les bâtiments (habitation ou activité) de plain-pied qui intersectent la zone d’aléa supérieure à 1 m et on comptabilise le nombre de personnes (habitants ou employés). Le résultat est ensuite agrégé à la commune.<br>
+<p>“La BD TOPO® recense, pour chaque bâtiment, son emprise, sa hauteur et, lorsqu’il est renseigné, son nombre de niveaux (’nb_etages‘), rez-de-chaussée inclus. Ce dernier champ étant parfois absent ou erroné dans la BD TOPO®, une correction du nombre de niveaux est apportée. Lors du croisement des bâtiments de plain-pied occupés avec la zone fortement inondable (hauteur supérieure à 1m), la population est répartie proportionnellement à la part de l’emprise bâtie située en zone fortement inondable.<br>
+Le résultat est ensuite agrégé à la commune.”<br>
 </p>
 </div>
 </div>
@@ -1770,7 +1767,7 @@ Point de vigilance
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Pour les effectifs des employés, les valeurs renseignées dans SIREN sont des fourchettes de valeurs hautes et basses. Ici, le choix de prendre la valeur haute a été retenu pour éviter de minimiser le total. Lors de l’affectation des personnes au bâtiment, pour des carreaux à faible densité de personnes, des valeurs décimales ont pu être attribuées aux bâtiments. Les données population de l’INSEE datent de 2019. Au regard de l’expansion démographique de la métropole ces chiffres sont sûrement un peu minimisés.<br>
+<p>L’attribution des salariés et des populations sensibles en rez-de-chaussée des bâtiments n’est pas encore implémentée.<br>
 </p>
 </div>
 </div>
@@ -1787,9 +1784,9 @@ Données sources
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>©IGN BD TOPO - Bâtiments (2026)<br>
+<p>©IGN BD TOPO - Bâtiments (2025)<br>
 ©CEREMA Fichiers fonciers (2025)<br>
-©INSEE GeoSIREN (2026)<br>
+©INSEE GeoSIREN (2025)<br>
 </p>
 </div>
 </div>

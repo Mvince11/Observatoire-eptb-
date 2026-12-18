@@ -33,8 +33,10 @@ window.INDICATEUR = {
     couleur: "#6d28d9",
     toutesUrl: "layers/parcelles_agri_vienne_clain.pmtiles",
     toutesSourceLayer: "data.parcelles_agri_com_papi",
-    toutesCouleur: "#a7c957",
-    toutesLegende: "Parcelles agricoles",
+    toutesCouleur: "#d1d5db",            // parcelles non impactées : gris pâle
+    toutesGris: true,                    // (pas de palette RPG pour l'ensemble des parcelles)
+    opaciteToutes: 0.5,
+    toutesLegende: "Parcelles agricoles non impactées",
     toutesSousTitre: "Parcelle agricole",
     promoteId: "id_parcel",
     couleurPar: {                        // palette QGIS du RPG (code_group) pour les parcelles

@@ -42,8 +42,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_debce.geojson",
       batimentsAleaUrl: "layers/s24a_monuments_histo_zi_debce.geojson",
       classes: CarteOutils.classesSeuils("s24a_monuments_zx_q100", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/debordement_s24a.html",
       graphique: {
@@ -62,8 +62,8 @@ window.INDICATEUR = {
       indicateursUrl: "layers/indicateurs_ruissel.geojson",
       batimentsAleaUrl: "layers/s24a_monuments_histo_zi_ruissel.geojson",
       classes: CarteOutils.classesSeuils("s24a_monuments_zx_q101", {
-        seuils: [2, 3, 5],
-        labels: ["1", "2", "3 à 4", "5 et plus"]
+        seuils: [3],
+        labels: ["1 à 2", "3 et plus"]
       }),
       tableauUrl: "tableaux/ruissellement_s24a.html",
       graphique: {
