@@ -2613,14 +2613,16 @@
       (function brancherRelief() {
         if (!CFG.relief) return;
         const SRC = 'reliefDem';
+        const SRC_OMBRE = 'reliefDemOmbrage';
         const HILL = 'reliefOmbrage';
+        const TEINTE = 'reliefTeintes';
         const tuiles = CFG.reliefTuiles || 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-        let exag = CFG.reliefExageration || 3;   // exagération verticale (réglable par le curseur)
+        let exag = CFG.reliefExageration || 5;   // exagération verticale (réglable par le curseur)
         let actif = false;
         // Curseur d'exagération du relief (visible seulement en 3D)
         const curseur = document.createElement('div');
         curseur.className = 'relief-curseur';
-        curseur.innerHTML = '<label>Relief ×<b>' + exag + '</b></label><input type="range" min="1" max="8" step="0.5" value="' + exag + '" aria-label="Exagération du relief">';
+        curseur.innerHTML = '<label>Relief ×<b>' + exag + '</b></label><input type="range" min="1" max="10" step="0.5" value="' + exag + '" aria-label="Exagération du relief">';
         curseur.style.display = 'none';
         map.getContainer().appendChild(curseur);
         curseur.querySelector('input').addEventListener('input', e => {
@@ -2637,12 +2639,29 @@
                 map.addSource(SRC, { type: 'raster-dem', tiles: [tuiles], encoding: 'terrarium', tileSize: 256, maxzoom: 15,
                   attribution: 'Relief : Mapzen / AWS Terrain Tiles' });
               }
+              if (!map.getSource(SRC_OMBRE)) {
+                map.addSource(SRC_OMBRE, { type: 'raster-dem', tiles: [tuiles], encoding: 'terrarium', tileSize: 256, maxzoom: 15 });
+              }
               if (!map.getLayer(HILL)) {
-                const premier = (map.getStyle().layers || []).find(l => ['fill', 'line', 'fill-extrusion', 'circle'].includes(l.type));
-                map.addLayer({ id: HILL, type: 'hillshade', source: SRC,
-                  paint: { 'hillshade-exaggeration': 0.85, 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': '#1e293b', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#475569' } },
+                // L'ombrage est posé AU-DESSUS des aplats (communes, zones) mais sous les lignes, points et bâtiments
+                const premier = (map.getStyle().layers || []).find(l => ['line', 'circle', 'symbol', 'fill-extrusion'].includes(l.type));
+                map.addLayer({ id: HILL, type: 'hillshade', source: SRC_OMBRE,
+                  paint: { 'hillshade-exaggeration': 0.8, 'hillshade-illumination-direction': 315, 'hillshade-shadow-color': '#1e293b', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#475569' } },
                   premier ? premier.id : undefined);
               }
+              // Teintes hypsométriques (altitude) : rendent le relief lisible d'un coup d'œil
+              if (!map.getLayer(TEINTE) && (CFG.reliefTeinteOpacite || 0) > 0) {   // teintes d'altitude : optionnelles (modifient la lecture des couleurs de la carte)
+                try {
+                  const premier2 = (map.getStyle().layers || []).find(l => ['fill', 'line', 'fill-extrusion', 'circle'].includes(l.type));
+                  map.addLayer({ id: TEINTE, type: 'color-relief', source: SRC,
+                    paint: {
+                      'color-relief-opacity': CFG.reliefTeinteOpacite,
+                      'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+                        0, '#cfe8c3', 80, '#e8efb4', 150, '#f3e3a1', 250, '#e2bf84', 350, '#c99a6b', 500, '#a9795a', 700, '#8a6a5c', 900, '#ffffff']
+                    } }, HILL);
+                } catch (e) { console.warn('Teintes de relief indisponibles :', e); }
+              }
+              if (map.getLayer(TEINTE)) map.setLayoutProperty(TEINTE, 'visibility', 'visible');
               map.setLayoutProperty(HILL, 'visibility', 'visible');
               map.setTerrain({ source: SRC, exaggeration: exag });
               curseur.style.display = 'flex';
@@ -2650,6 +2669,7 @@
               map.setTerrain(null);
               curseur.style.display = 'none';
               if (map.getLayer(HILL)) map.setLayoutProperty(HILL, 'visibility', 'none');
+              if (map.getLayer(TEINTE)) map.setLayoutProperty(TEINTE, 'visibility', 'none');
             }
             actif = veut;
           } catch (e) { console.warn('Relief indisponible :', e); }
